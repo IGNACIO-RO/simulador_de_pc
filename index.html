@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC Builder Lab · MOD-603 (Edición Pro) — UBI Sede La Paz</title>
+  <style>
+    /* =========================================================================
+       1. VARIABLES Y TEMA DARK TECH PRO (100% OFFLINE, SIN CDNS)
+       ========================================================================= */
+    :root {
+      --bg-main: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #162033;
+      --bg-input: #0d1526;
+      --border: #1f2d46;
+      --border-light: #2d4063;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --cyan-dark: #0284c7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a855f7;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, 'Courier New', monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-main); }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+    .text-right { text-align: right !important; }
+
+    /* Banner de error de emergencia (solo si ocurre algo inesperado) */
+    #error-banner {
+      background: #4c0519;
+      color: #fecdd3;
+      border-bottom: 2px solid var(--rose);
+      padding: 10px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      display: none;
+    }
+
+    /* =========================================================================
+       2. HEADER Y NAVEGACIÓN DE 4 FASES
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .header-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 1.05rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+    .brand-title span { color: var(--cyan); }
+    .brand-badge {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 2px 6px;
+      border-radius: 99px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .brand-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+    .phase-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .phase-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .phase-btn:hover:not(.locked) { border-color: var(--cyan); color: #fff; }
+    .phase-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+    }
+    .phase-btn.done {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .phase-btn.locked { opacity: 0.45; cursor: not-allowed; }
+
+    .phase-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+    .phase-btn.active .phase-num { background: var(--cyan); color: #0b1120; }
+    .phase-btn.done .phase-num { background: var(--emerald); color: #0b1120; }
+
+    /* =========================================================================
+       3. CONTENEDOR PRINCIPAL, PANELES Y CONTROLES
+       ========================================================================= */
+    .main-container {
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .status-group label {
+      display: block;
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: var(--cyan); }
+
+    .status-note { font-size: 0.69rem; color: var(--text-dim); margin-top: 4px; }
+
+    /* Botones y Pills */
+    .btn {
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-cyan { background: var(--cyan-dark); color: #fff; border-color: var(--cyan); }
+    .btn-cyan:hover { background: var(--cyan); color: #0b1120; }
+    .btn-emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .btn-emerald:hover { background: var(--emerald); color: #0b1120; }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .btn-amber:hover { background: var(--amber); color: #0b1120; }
+    .btn-ghost { background: var(--bg-card); color: var(--text-main); border-color: var(--border-light); }
+    .btn-ghost:hover { border-color: var(--cyan); color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.6); }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.71rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--cyan); color: #fff; }
+    .pill.active { background: var(--cyan); color: #0b1120; border-color: var(--cyan); font-weight: 700; }
+
+    .iva-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .iva-pill {
+      flex: 1;
+      min-width: 90px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .iva-pill.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    /* =========================================================================
+       4. FASE 1: 3 COLUMNAS + WATTS APILADOS + BOTTLENECK
+       ========================================================================= */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: 265px 1fr 355px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1220px) {
+      .builder-grid { grid-template-columns: 240px 1fr; }
+      .validator-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 768px) { .builder-grid { grid-template-columns: 1fr; } }
+
+    .cat-list { display: flex; flex-direction: column; gap: 6px; }
+    .cat-item {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-item:hover { border-color: var(--border-light); background: var(--bg-card); }
+    .cat-item.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+    .cat-name { font-size: 0.78rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 5px; }
+    .cat-chosen { font-size: 0.69rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; margin-top: 2px; }
+    .cat-price { font-family: var(--font-mono); font-size: 0.71rem; font-weight: 700; color: var(--emerald); flex-shrink: 0; }
+
+    .catalog-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .search-box { flex: 1; min-width: 180px; }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+    .ram-qty-bar {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 10px;
+      max-height: 670px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .product-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .product-card:hover { border-color: var(--border-light); background: var(--bg-card); transform: translateY(-1px); }
+    .product-card.selected { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); box-shadow: 0 0 12px rgba(56, 189, 248, 0.15); }
+    .product-card.incompat-hint { border-color: rgba(244, 63, 94, 0.45); }
+
+    .prod-title { font-size: 0.8rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .prod-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .tag-cyan { color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
+    .tag-amber { color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+    .tag-emerald { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+
+    .prod-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+    }
+    .price-orig { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 0.83rem; font-weight: 800; color: #fff; }
+    .curr-badge { font-size: 0.6rem; padding: 2px 5px; border-radius: 4px; font-weight: 800; }
+    .curr-usd { background: rgba(56, 189, 248, 0.2); color: var(--cyan); }
+    .curr-bs { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
+    .price-bs-eq { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+
+    /* Sidebar Watts y Bottleneck */
+    .sub-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .stacked-bar {
+      width: 100%;
+      height: 12px;
+      background: #070c18;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border-light);
+      margin: 6px 0;
+    }
+    .stack-cpu { background: var(--cyan); height: 100%; transition: width 0.3s; }
+    .stack-gpu { background: var(--purple); height: 100%; transition: width 0.3s; }
+    .stack-base { background: var(--amber); height: 100%; transition: width 0.3s; }
+
+    .legend-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-mono); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+    .bn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .bn-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+
+    .validator-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 290px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+    .alert-box {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+      line-height: 1.35;
+    }
+    .alert-ok { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+    .alert-warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fde68a; }
+    .alert-err { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.45); color: #fecdd3; }
+
+    /* =========================================================================
+       5. FASE 2: MONTAJE SVG 10 PASOS
+       ========================================================================= */
+    .assembly-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 980px) { .assembly-grid { grid-template-columns: 1fr; } }
+
+    .svg-stage { background: #070c18; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+    @keyframes pulseZone {
+      0%, 100% { stroke: #38bdf8; filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9)); }
+      50% { stroke: #bae6fd; filter: drop-shadow(0 0 14px rgba(56, 189, 248, 1)); }
+    }
+    .svg-active-zone { animation: pulseZone 1.3s infinite ease-in-out; cursor: pointer; }
+
+    .progress-track { width: 100%; height: 8px; background: var(--bg-input); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: var(--cyan); border-radius: 99px; transition: width 0.3s ease; }
+
+    .step-list { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; max-height: 360px; overflow-y: auto; }
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .step-row.done { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); color: #6ee7b7; }
+    .step-row.current { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); color: #fff; font-weight: 700; }
+
+    /* =========================================================================
+       6. FASE 3: POST, BIOS/UEFI Y TEST DE ESTRÉS CON GRÁFICA SVG
+       ========================================================================= */
+    .power-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .power-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      border: 2px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .power-btn.on { border-color: var(--emerald); color: var(--emerald); box-shadow: 0 0 18px rgba(16, 185, 129, 0.3); }
+    .power-led { width: 12px; height: 4px; border-radius: 99px; background: #475569; }
+    .power-btn.on .power-led { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    .terminal-box {
+      background: #040710;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 18px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #34d399;
+      min-height: 260px;
+    }
+
+    .bios-window {
+      background: #081226;
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-family: var(--font-mono);
+    }
+    .bios-header {
+      background: #0f2042;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .bios-body { padding: 18px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .bios-body { grid-template-columns: 1fr; } }
+
+    .bios-card {
+      background: #060d1c;
+      border: 1px solid #17305c;
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .bios-card h4 {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      border-bottom: 1px solid #17305c;
+      padding-bottom: 6px;
+      margin-bottom: 9px;
+    }
+
+    .sensor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .sensor-box { background: #0c1933; border: 1px solid #1e3a6d; border-radius: 8px; padding: 9px; text-align: center; }
+    .sensor-val { font-size: 1.1rem; font-weight: 800; margin-top: 3px; }
+
+    /* =========================================================================
+       7. FASE 4: INFORME TÉCNICO Y PROFORMA MOD-603
+       ========================================================================= */
+    .report-sheet { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    .report-header {
+      border-bottom: 2px solid var(--border-light);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .meta-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .report-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; margin-bottom: 22px; }
+    .report-table th, .report-table td { border: 1px solid var(--border-light); padding: 8px 10px; text-align: left; }
+    .report-table th { background: var(--bg-input); color: var(--cyan); font-family: var(--font-mono); font-size: 0.71rem; text-transform: uppercase; }
+
+    #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--cyan);
+      background: #0f172a;
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+
+    @media print {
+      body { background: #fff !important; color: #0f172a !important; }
+      .no-print, .app-header, #toast-container { display: none !important; }
+      #phase-4 { display: block !important; }
+      .main-container { padding: 0 !important; max-width: 100% !important; }
+      .report-sheet { background: #fff !important; border: none !important; padding: 0 !important; }
+      .report-table th { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; }
+      .report-table td { color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+      h2, h3, h4, strong, span, div { color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="error-banner"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PC Builder Lab <span>· MOD-603</span><span class="brand-badge">EDICIÓN PRO</span></div>
+          <div class="brand-sub">UBI Sede La Paz · Catálogo Galería Universal Center (Local B-2) · 100% Offline</div>
+        </div>
+      </div>
+
+      <nav class="phase-nav">
+        <button id="nav-1" class="phase-btn active" onclick="goToPhase(1)"><span class="phase-num">1</span> Selección &amp; Compatibilidad</button>
+        <button id="nav-2" class="phase-btn" onclick="goToPhase(2)"><span class="phase-num">2</span> Montaje 10 Pasos</button>
+        <button id="nav-3" class="phase-btn locked" onclick="goToPhase(3)"><span class="phase-num">3</span> POST / BIOS / Estrés</button>
+        <button id="nav-4" class="phase-btn locked" onclick="goToPhase(4)"><span class="phase-num">4</span> Informe &amp; Proforma</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="toast-container" class="no-print"></div>
+
+  <main class="main-container">
+
+    <!-- =====================================================================
+         FASE 1: SELECCIÓN DE HARDWARE, IVA BOLIVIA, WATTS Y BOTTLENECK
+         ===================================================================== -->
+    <section id="phase-1">
+      <div class="status-bar">
+        <div class="status-group">
+          <label>Tipo de Cambio (Bs / USD) y Fuente</label>
+          <div style="display:flex; gap:6px;">
+            <input id="exchange-rate" class="input-field mono" style="width:95px;" type="number" step="0.01" min="1" value="6.96" oninput="setExchangeRate(this.value)" />
+            <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.72rem;" onclick="resetOfficialTC()">Oficial BCB (6.96)</button>
+            <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.72rem;" onclick="setRefTC(10.00)">Ref. (10.00)</button>
+          </div>
+          <input id="tc-source" class="input-field" style="margin-top:5px; font-size:0.72rem; padding:5px 8px;" value="Banco Central de Bolivia (BCB) - Oficial" oninput="if(state.phase===4) renderProforma()" />
+        </div>
+
+        <div class="status-group">
+          <label title="En Bolivia, la Ley 843 establece el IVA del 13% por dentro del precio facturado (tasa efectiva 14,94% = precio / 0.87).">Modalidad de Facturación / IVA Bolivia ⓘ</label>
+          <div class="iva-pills">
+            <button id="iva-none" class="iva-pill active" onclick="setIvaMode('none')">Sin Factura<br/><span class="mono" style="font-size:0.65rem;">0%</span></button>
+            <button id="iva-13" class="iva-pill" onclick="setIvaMode('comercial')">Con Factura<br/><span class="mono" style="font-size:0.65rem;">+13% Com.</span></button>
+            <button id="iva-843" class="iva-pill" onclick="setIvaMode('ley843')">Con Factura<br/><span class="mono" style="font-size:0.65rem;">14,94% Ley 843</span></button>
+          </div>
+          <div id="iva-desc-live" class="status-note">Precio neto de lista Galería Universal Center (sin recargo).</div>
+        </div>
+
+        <div class="status-group">
+          <label>Total Equipo en Tiempo Real</label>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span id="total-bs-live" class="mono" style="font-size:1.3rem; font-weight:800; color:var(--emerald);">Bs 0.00</span>
+            <span id="breakdown-live" class="mono" style="font-size:0.72rem; color:var(--text-muted);">$0 + Bs 0</span>
+          </div>
+          <div id="iva-amount-live" class="mono" style="font-size:0.72rem; color:var(--amber); margin-top:2px;">Recargo IVA: Bs 0.00</div>
+          <div id="parts-count-live" class="status-note">0 / 9 categorías esenciales seleccionadas</div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="btn btn-emerald" onclick="loadOfficialGamerBuild(false)">⚡ Cargar Mi PC Gamer Oficial (i7-14700 BOX + RTX 5070)</button>
+        <button class="btn btn-amber" onclick="loadIncompatibleDemo()">⚠️ Probar Incompatibilidad (Demo Defensa)</button>
+        <button class="btn btn-ghost" onclick="clearSelection()">🔄 Limpiar Selección</button>
+      </div>
+
+      <div class="builder-grid">
+        <aside class="panel">
+          <div class="panel-title"><span>Categorías (11)</span><span class="mono" style="color:var(--text-muted)">Local B-2 + SO</span></div>
+          <div id="category-list" class="cat-list"></div>
+        </aside>
+
+        <section class="panel">
+          <div class="panel-title">
+            <span id="active-cat-title">Placa Madre</span>
+            <span id="active-cat-count" class="mono" style="color:var(--text-muted)">0 productos</span>
+          </div>
+
+          <div class="catalog-controls">
+            <input id="catalog-search" class="input-field search-box" type="text" placeholder="Buscar modelo, socket, DDR5, Hz, VA..." oninput="renderCatalog()" />
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.75rem; cursor:pointer; color:var(--cyan);">
+              <input id="only-compat-toggle" type="checkbox" onchange="renderCatalog()" />
+              Solo compatibles
+            </label>
+          </div>
+
+          <div id="dynamic-filters" class="filter-pills"></div>
+
+          <div id="ram-qty-container" class="ram-qty-bar hidden">
+            <span><strong>Módulos RAM:</strong> (2x activa Dual Channel)</span>
+            <div style="display:flex; gap:6px;">
+              <button id="ram-qty-1" class="pill" onclick="setRamQty(1)">1x Módulo</button>
+              <button id="ram-qty-2" class="pill active" onclick="setRamQty(2)">2x Dual Channel</button>
+            </div>
+          </div>
+
+          <div id="product-grid" class="product-grid"></div>
+        </section>
+
+        <aside class="panel validator-col">
+          <div class="sub-box">
+            <div class="panel-title" style="margin-bottom:4px;">
+              <span>Consumo Eléctrico &amp; PSU</span>
+              <span id="psu-eff-badge" class="mono" style="font-size:0.68rem; color:var(--emerald);">--</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem;" class="mono">
+              <strong id="watts-total-txt" style="color:#fff;">0 W pico</strong>
+              <span id="watts-psu-txt" style="color:var(--text-muted);">PSU: 0 W (0%)</span>
+            </div>
+            <div class="stacked-bar">
+              <div id="bar-cpu" class="stack-cpu" style="width:0%"></div>
+              <div id="bar-gpu" class="stack-gpu" style="width:0%"></div>
+              <div id="bar-base" class="stack-base" style="width:0%"></div>
+            </div>
+            <div class="legend-row">
+              <span><i class="dot" style="background:var(--cyan)"></i>CPU <b id="w-cpu">0</b>W</span>
+              <span><i class="dot" style="background:var(--purple)"></i>GPU <b id="w-gpu">0</b>W</span>
+              <span><i class="dot" style="background:var(--amber)"></i>Base <b id="w-base">65</b>W</span>
+            </div>
+            <div id="stab-check-txt" class="status-note" style="margin-top:6px;">Estabilizador: --</div>
+          </div>
+
+          <div class="sub-box">
+            <div class="panel-title" style="margin-bottom:4px;">
+              <span>Equilibrio CPU / GPU (Bottleneck)</span>
+            </div>
+            <div class="bn-grid">
+              <div class="bn-card">
+                <div style="font-size:0.66rem; color:var(--text-muted);" class="mono">1080p FHD</div>
+                <div id="bn-1080" class="mono" style="font-size:0.95rem; font-weight:800; color:var(--cyan);">--%</div>
+              </div>
+              <div class="bn-card">
+                <div style="font-size:0.66rem; color:var(--text-muted);" class="mono">1440p (2K)</div>
+                <div id="bn-1440" class="mono" style="font-size:0.95rem; font-weight:800; color:var(--emerald);">--%</div>
+              </div>
+            </div>
+            <div id="bn-verdict" class="status-note" style="color:var(--text-main); margin-top:6px;">Selecciona CPU y GPU para evaluar equilibrio.</div>
+          </div>
+
+          <div class="panel-title">
+            <span>Motor de Compatibilidad (8 Reglas)</span>
+            <span id="compat-badge" class="mono" style="font-size:0.7rem; padding:2px 8px; border-radius:99px; background:var(--bg-card);">Pendiente</span>
+          </div>
+          <div id="validator-list" class="validator-list"></div>
+          <button id="btn-next-phase-2" class="btn btn-cyan" style="width:100%; padding:12px;" disabled onclick="goToPhase(2)">
+            Iniciar Montaje 10 Pasos (Fase 2) →
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FASE 2: MONTAJE INTERACTIVO 10 PASOS (INTERNO + CONEXIONES EXTERNAS)
+         ===================================================================== -->
+    <section id="phase-2" class="hidden">
+      <div class="status-bar" style="grid-template-columns: 1fr auto;">
+        <div>
+          <div class="mono" style="font-size:0.72rem; color:var(--cyan);">FASE 2 DE 4 · ENSAMBLAJE INTERNO Y CONEXIONES EXTERNAS</div>
+          <h2 style="font-size:1.2rem; color:#fff;">Mesa Técnica Interactiva (10 Pasos Secuenciales)</h2>
+          <p style="font-size:0.78rem; color:var(--text-muted);">Haz clic en la zona resaltada en cian en el diagrama SVG o usa la demostración automática para la defensa.</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="assembly-counter" class="mono" style="font-weight:800; color:var(--cyan);">0 / 10 pasos</span>
+          <button class="btn btn-amber" onclick="autoAssembleDemo()">⚡ Auto-ensamblar (Demo Defensa)</button>
+          <button class="btn btn-ghost" onclick="resetAssembly()">Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="assembly-grid">
+        <div class="svg-stage">
+          <svg viewBox="0 0 780 480" style="width:100%; height:auto; display:block;">
+            <defs>
+              <pattern id="techGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#162033" stroke-width="0.8"/>
+              </pattern>
+            </defs>
+            <rect width="780" height="480" fill="url(#techGrid)" rx="8"/>
+
+            <!-- PASO 1: Chasis y ESD -->
+            <g id="svg-s1" onclick="clickSvgStep(1)">
+              <rect x="28" y="24" width="465" height="432" rx="12" fill="#111827" stroke="#334155" stroke-width="3"/>
+              <rect x="48" y="44" width="425" height="392" rx="8" fill="#0b1120" stroke="#1f2d46" stroke-width="2"/>
+              <g id="svg-standoffs" opacity="0.2">
+                <circle cx="88" cy="78" r="4" fill="#f59e0b"/><circle cx="220" cy="78" r="4" fill="#f59e0b"/><circle cx="350" cy="78" r="4" fill="#f59e0b"/>
+                <circle cx="88" cy="192" r="4" fill="#f59e0b"/><circle cx="220" cy="192" r="4" fill="#f59e0b"/><circle cx="350" cy="192" r="4" fill="#f59e0b"/>
+                <circle cx="88" cy="302" r="4" fill="#f59e0b"/><circle cx="220" cy="302" r="4" fill="#f59e0b"/><circle cx="350" cy="302" r="4" fill="#f59e0b"/>
+              </g>
+              <g id="svg-esd" opacity="0">
+                <rect x="345" y="31" width="135" height="22" rx="11" fill="#064e3b" stroke="#10b981"/>
+                <text x="412" y="46" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="10" font-weight="bold">ESD PULSERA OK ✓</text>
+              </g>
+            </g>
+
+            <!-- PASO 2: Placa Madre -->
+            <g id="svg-s2" onclick="clickSvgStep(2)" opacity="0.2">
+              <rect x="75" y="64" width="300" height="252" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="2"/>
+              <rect x="78" y="78" width="22" height="90" rx="3" fill="#475569"/>
+              <rect x="288" y="246" width="68" height="48" rx="4" fill="#0f172a" stroke="#38bdf8"/>
+              <text x="322" y="274" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="9">CHIPSET</text>
+              <rect x="358" y="118" width="12" height="65" rx="2" fill="#0f172a" stroke="#94a3b8"/>
+              <rect x="122" y="230" width="155" height="10" rx="2" fill="#0f172a" stroke="#94a3b8"/>
+            </g>
+
+            <!-- PASO 3: CPU -->
+            <g id="svg-s3" onclick="clickSvgStep(3)">
+              <rect x="152" y="106" width="76" height="76" rx="6" fill="#0f172a" stroke="#64748b" stroke-dasharray="3 2"/>
+              <g id="svg-cpu" opacity="0">
+                <rect x="160" y="114" width="60" height="60" rx="4" fill="#cbd5e1" stroke="#fff" stroke-width="1.5"/>
+                <text x="190" y="148" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">CPU</text>
+              </g>
+            </g>
+
+            <!-- PASO 4: Pasta y Disipador -->
+            <g id="svg-s4" onclick="clickSvgStep(4)">
+              <g id="svg-cooler" opacity="0">
+                <rect x="144" y="98" width="92" height="92" rx="10" fill="#1e293b" fill-opacity="0.93" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="190" cy="144" r="30" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="190" cy="144" r="9" fill="#38bdf8"/>
+                <text x="190" y="198" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="8.5" font-weight="bold">COOLER + PASTA OK</text>
+              </g>
+            </g>
+
+            <!-- PASO 5: RAM -->
+            <g id="svg-s5" onclick="clickSvgStep(5)">
+              <rect x="268" y="94" width="10" height="104" rx="2" fill="#0f172a" stroke="#475569"/>
+              <rect x="285" y="94" width="10" height="104" rx="2" fill="#0f172a" stroke="#475569"/>
+              <rect x="302" y="94" width="10" height="104" rx="2" fill="#0f172a" stroke="#475569"/>
+              <rect x="319" y="94" width="10" height="104" rx="2" fill="#0f172a" stroke="#475569"/>
+              <g id="svg-ram" opacity="0">
+                <rect x="284" y="92" width="12" height="108" rx="2" fill="#38bdf8"/>
+                <rect id="svg-ram-2" x="318" y="92" width="12" height="108" rx="2" fill="#38bdf8"/>
+              </g>
+            </g>
+
+            <!-- PASO 6: Almacenamiento -->
+            <g id="svg-s6" onclick="clickSvgStep(6)">
+              <rect x="134" y="198" width="115" height="20" rx="3" fill="#0f172a" stroke="#475569" stroke-dasharray="3 2"/>
+              <g id="svg-storage" opacity="0">
+                <rect x="134" y="198" width="115" height="20" rx="3" fill="#10b981" stroke="#6ee7b7"/>
+                <text x="191" y="211" text-anchor="middle" fill="#022c22" font-family="monospace" font-size="8.5" font-weight="bold">SSD M.2 / SATA OK</text>
+              </g>
+            </g>
+
+            <!-- PASO 7: Fuente y Cableado Interno -->
+            <g id="svg-s7" onclick="clickSvgStep(7)">
+              <rect x="68" y="364" width="158" height="56" rx="6" fill="#0f172a" stroke="#475569" stroke-dasharray="4 3"/>
+              <g id="svg-psu" opacity="0">
+                <rect x="68" y="364" width="158" height="56" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                <text x="147" y="390" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10" font-weight="bold">FUENTE ATX</text>
+                <text x="147" y="406" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="8">24-Pin · EPS 8-Pin · PCIe</text>
+                <path d="M 226 386 C 415 386, 415 148, 370 148" fill="none" stroke="#f59e0b" stroke-width="3.2"/>
+                <path d="M 226 400 C 432 400, 432 58, 145 64" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+              </g>
+            </g>
+
+            <!-- PASO 8: GPU -->
+            <g id="svg-s8" onclick="clickSvgStep(8)">
+              <rect x="98" y="234" width="250" height="46" rx="6" fill="none" stroke="#475569" stroke-dasharray="4 3"/>
+              <g id="svg-gpu" opacity="0">
+                <rect x="98" y="234" width="250" height="46" rx="6" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+                <text id="svg-gpu-text" x="223" y="262" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10" font-weight="bold">GPU PCIe x16</text>
+              </g>
+            </g>
+
+            <!-- PASO 9: Panel Lateral y Flujo de Aire -->
+            <g id="svg-s9" onclick="clickSvgStep(9)">
+              <g id="svg-airflow" opacity="0">
+                <rect x="35" y="32" width="450" height="416" rx="10" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 4"/>
+                <path d="M 455 130 L 395 130 M 455 210 L 395 210 M 455 290 L 395 290" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="380" y="438" fill="#38bdf8" font-family="monospace" font-size="9.5" font-weight="bold">PANEL CERRADO · FLUJO OK</text>
+              </g>
+            </g>
+
+            <!-- PASO 10: Conexiones Externas (Escritorio) -->
+            <g id="svg-s10" onclick="clickSvgStep(10)">
+              <rect x="520" y="24" width="232" height="432" rx="12" fill="#0f172a" stroke="#1f2d46" stroke-width="2"/>
+              <text x="636" y="48" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="bold">ESCRITORIO · CONEXIONES EXTERNAS</text>
+              <g id="svg-ext" opacity="0.25">
+                <rect x="550" y="68" width="172" height="95" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                <text x="636" y="112" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold">MONITOR 2K</text>
+                <text x="636" y="130" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="8.5">Cable DisplayPort / HDMI</text>
+                <rect x="550" y="192" width="172" height="48" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+                <text x="636" y="220" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9">TECLADO · MOUSE · USB/RED</text>
+                <rect x="550" y="270" width="172" height="72" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+                <text x="636" y="302" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold">ESTABILIZADOR FORZA</text>
+                <text x="636" y="320" text-anchor="middle" fill="#a7f3d0" font-family="monospace" font-size="8.5">AC 220V · PC + Monitor</text>
+                <path d="M 493 260 L 550 115" stroke="#a855f7" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <path d="M 493 390 L 550 306" stroke="#10b981" stroke-width="2.5"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="alert-box alert-warn" style="margin-bottom:10px;">
+            <span>⚡</span>
+            <span><strong>Seguridad ESD:</strong> Usa pulsera antiestática o toca el chasis metálico antes de manipular placa madre, CPU y RAM.</span>
+          </div>
+          <div id="assembly-current-card" style="margin-bottom:12px;"></div>
+          <div class="progress-track" style="margin-bottom:10px;"><div id="assembly-bar" class="progress-fill" style="width:0%"></div></div>
+          <div id="assembly-steps-list" class="step-list"></div>
+          <button id="btn-next-phase-3" class="btn btn-emerald" style="width:100%; padding:12px; margin-top:12px;" disabled onclick="goToPhase(3)">
+            Encender Equipo y Abrir BIOS/UEFI (Fase 3) →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FASE 3: POST, BIOS/UEFI INTERACTIVA Y TEST DE ESTABILIDAD CON GRÁFICA
+         ===================================================================== -->
+    <section id="phase-3" class="hidden">
+      <div class="power-bar">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button id="power-btn" class="power-btn" onclick="togglePower()">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v9m6.364-5.364a9 9 0 11-12.728 0"/>
+            </svg>
+            <span class="power-led"></span>
+          </button>
+          <div>
+            <div class="mono" style="font-size:0.72rem; color:var(--cyan);">FASE 3 DE 4 · PRUEBA FUNCIONAL Y BIOS/UEFI</div>
+            <h2 style="font-size:1.15rem; color:#fff;">Encendido POST, BIOS/UEFI y Estrés Térmico</h2>
+            <div id="power-msg" style="font-size:0.8rem; color:var(--text-muted);">Equipo apagado. Presiona el botón de encendido para iniciar el POST.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="switchP3Tab('post')">1. Consola POST</button>
+          <button class="btn btn-ghost" onclick="switchP3Tab('bios')">2. BIOS / UEFI</button>
+          <button class="btn btn-ghost" onclick="switchP3Tab('stress')">3. Test Estabilidad</button>
+          <button class="btn btn-cyan" onclick="goToPhase(4)">Informe MOD-603 (Fase 4) →</button>
+        </div>
+      </div>
+
+      <div id="p3-post" class="terminal-box">
+        <div style="color:var(--text-muted); border-bottom:1px solid #1e293b; padding-bottom:8px; margin-bottom:10px;">
+          UBI-TECH UEFI POST DIAGNOSTIC · GALERÍA UNIVERSAL CENTER HARDWARE CHECK
+        </div>
+        <div id="post-lines">&gt; Esperando señal de encendido (Power Switch)...</div>
+        <div id="post-next-btns" class="hidden" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-cyan" onclick="switchP3Tab('bios')">Entrar a BIOS / UEFI (DEL)</button>
+          <button class="btn btn-emerald" onclick="switchP3Tab('stress')">Ir a Prueba de Estabilidad</button>
+        </div>
+      </div>
+
+      <div id="p3-bios" class="bios-window hidden">
+        <div class="bios-header">
+          <span>UBI-TECH UEFI BIOS UTILITY — EZ MODE (MOD-603)</span>
+          <span id="bios-clock">--:--:--</span>
+        </div>
+        <div class="bios-body">
+          <div>
+            <div class="bios-card">
+              <h4>Hardware Detectado</h4>
+              <div id="bios-hw-list" style="font-size:0.78rem; display:flex; flex-direction:column; gap:5px;"></div>
+            </div>
+            <div class="bios-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <div style="font-size:0.75rem; color:var(--cyan); font-weight:700;">PERFIL DE MEMORIA XMP / EXPO</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">Velocidad activa: <strong id="bios-ram-mhz" style="color:var(--emerald);">4800 MT/s</strong></div>
+              </div>
+              <button id="btn-xmp" class="btn btn-ghost" onclick="toggleXMP()">XMP/EXPO: OFF</button>
+            </div>
+            <div class="bios-card">
+              <h4>Prioridad de Arranque (Preparación Fase 2 SO)</h4>
+              <div id="bios-boot-order" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="bios-card">
+              <h4>Sensores en Tiempo Real</h4>
+              <div class="sensor-grid">
+                <div class="sensor-box"><div style="font-size:0.66rem; color:var(--text-muted);">TEMP CPU</div><div id="s-cpu-temp" class="sensor-val" style="color:var(--emerald);">37 °C</div></div>
+                <div class="sensor-box"><div style="font-size:0.66rem; color:var(--text-muted);">TEMP GPU</div><div id="s-gpu-temp" class="sensor-val" style="color:var(--cyan);">34 °C</div></div>
+                <div class="sensor-box"><div style="font-size:0.66rem; color:var(--text-muted);">CPU_FAN</div><div id="s-fan" class="sensor-val">1150 RPM</div></div>
+                <div class="sensor-box"><div style="font-size:0.66rem; color:var(--text-muted);">CARRIL +12V</div><div class="sensor-val" style="color:var(--emerald);">12.04 V</div></div>
+              </div>
+            </div>
+            <button class="btn btn-emerald" style="width:100%; padding:12px;" onclick="saveAndRunStress()">
+              Guardar BIOS (F10) y Ejecutar Test de Estabilidad (10s)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="p3-stress" class="panel hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3 style="font-size:1rem; color:#fff;">Prueba de Carga y Estabilidad Térmica (10 segundos)</h3>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Gráfica en vivo de temperatura (°C) y consumo eléctrico (W) bajo carga sostenida.</p>
+          </div>
+          <button id="btn-stress" class="btn btn-cyan" onclick="runStressTest()">Iniciar Prueba (10s)</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin-bottom:14px;">
+          <div class="bios-card" style="margin:0;"><div style="font-size:0.72rem; color:var(--text-muted);">CARGA CPU</div><div id="st-cpu" class="mono" style="font-size:1.25rem; font-weight:800; color:var(--cyan);">0%</div></div>
+          <div class="bios-card" style="margin:0;"><div style="font-size:0.72rem; color:var(--text-muted);">CARGA GPU</div><div id="st-gpu" class="mono" style="font-size:1.25rem; font-weight:800; color:var(--purple);">0%</div></div>
+          <div class="bios-card" style="margin:0;"><div style="font-size:0.72rem; color:var(--text-muted);">TEMP MÁXIMA</div><div id="st-temp" class="mono" style="font-size:1.25rem; font-weight:800; color:var(--amber);">37 °C</div></div>
+          <div class="bios-card" style="margin:0;"><div style="font-size:0.72rem; color:var(--text-muted);">CONSUMO REAL</div><div id="st-watts" class="mono" style="font-size:1.25rem; font-weight:800; color:var(--emerald);">65 W</div></div>
+        </div>
+
+        <div class="bios-card" style="margin-bottom:14px;">
+          <h4>Telemetría en Vivo — Temperatura (°C naranja) vs Consumo (W verde)</h4>
+          <svg id="stress-chart" viewBox="0 0 600 140" style="width:100%; height:140px; display:block; background:#040814; border-radius:6px;">
+            <line x1="0" y1="35" x2="600" y2="35" stroke="#1e293b" stroke-dasharray="4 4"/>
+            <line x1="0" y1="70" x2="600" y2="70" stroke="#1e293b" stroke-dasharray="4 4"/>
+            <line x1="0" y1="105" x2="600" y2="105" stroke="#1e293b" stroke-dasharray="4 4"/>
+            <polyline id="chart-temp-line" fill="none" stroke="#f59e0b" stroke-width="3" points="0,120"/>
+            <polyline id="chart-watt-line" fill="none" stroke="#10b981" stroke-width="3" points="0,120"/>
+          </svg>
+        </div>
+
+        <div id="stress-result" class="alert-box alert-ok hidden" style="justify-content:space-between; align-items:center;">
+          <div><strong>✅ APROBADO / ESTABLE</strong> — El sistema completó 10s de carga sin estrangulamiento térmico ni caídas de voltaje.</div>
+          <button class="btn btn-emerald" onclick="goToPhase(4)">Generar Informe MOD-603 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FASE 4: INFORME TÉCNICO Y PROFORMA OFICIAL MOD-603
+         ===================================================================== -->
+    <section id="phase-4" class="hidden">
+      <div class="no-print quick-actions" style="justify-content:space-between; background:var(--bg-panel); border:1px solid var(--border); padding:14px; border-radius:var(--radius);">
+        <div>
+          <div class="mono" style="font-size:0.72rem; color:var(--cyan);">FASE 4 DE 4 · DOCUMENTACIÓN OFICIAL MOD-603</div>
+          <h2 style="font-size:1.15rem; color:#fff;">Tablas 2, 4, 7 y Resumen Económico listos para Word</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-cyan" onclick="copyTable2Word()">📋 Copiar Tabla 2 (Word)</button>
+          <button class="btn btn-cyan" onclick="copyTable4Word()">📋 Copiar Tabla 4 (Word)</button>
+          <button class="btn btn-cyan" onclick="copyTable7Word()">📋 Copiar Tabla 7 + Resumen (Word)</button>
+          <button class="btn btn-emerald" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+        </div>
+      </div>
+
+      <div class="report-sheet">
+        <div class="meta-edit-grid no-print">
+          <div><label class="mono" style="font-size:0.65rem; color:var(--text-muted);">ESTUDIANTE</label><input id="meta-student" class="input-field" value="Ignacio Ronald Quispe Mamani" oninput="renderProforma()" /></div>
+          <div><label class="mono" style="font-size:0.65rem; color:var(--text-muted);">DOCENTE</label><input id="meta-teacher" class="input-field" value="Mg. Sc. Marco Antonio Dorado Gómez" oninput="renderProforma()" /></div>
+          <div><label class="mono" style="font-size:0.65rem; color:var(--text-muted);">FECHA</label><input id="meta-date" class="input-field" value="10/12/2026" oninput="renderProforma()" /></div>
+          <div><label class="mono" style="font-size:0.65rem; color:var(--text-muted);">PROVEEDOR</label><input id="meta-provider" class="input-field" value="Galería Universal Center – Local B-2 (La Paz, Bolivia)" oninput="renderProforma()" /></div>
+          <div>
+            <label class="mono" style="font-size:0.65rem; color:var(--cyan);">SISTEMA OPERATIVO (CAMBIO EN VIVO)</label>
+            <select id="p4-os-select" class="input-field" onchange="changeOsFromProforma(this.value)"></select>
+          </div>
+          <div>
+            <label class="mono" style="font-size:0.65rem; color:var(--cyan);">SERVICIOS TÉCNICOS</label>
+            <select id="p4-svc-select" class="input-field" onchange="changeServiceCost(this.value)">
+              <option value="0">Bs 0.00 — Realizado por el estudiante</option>
+              <option value="250">Bs 250.00 — Ensamblaje e instalación de SO</option>
+              <option value="350">Bs 350.00 — Ensamblaje, SO, drivers y pruebas</option>
+            </select>
+          </div>
+          <div>
+            <label class="mono" style="font-size:0.65rem; color:var(--cyan);">FACTURACIÓN / IVA BOLIVIA</label>
+            <select id="p4-iva-select" class="input-field" onchange="setIvaMode(this.value)">
+              <option value="none">Sin Factura (0%)</option>
+              <option value="comercial">Con Factura (+13% Comercial)</option>
+              <option value="ley843">Con Factura (14,94% Ley 843)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="report-header">
+          <div>
+            <div class="mono" style="font-size:0.72rem; color:var(--cyan);">UNIVERSIDAD BOLIVIANA DE INFORMÁTICA · SEDE LA PAZ · MOD-603</div>
+            <h2 style="font-size:1.25rem; color:#fff; margin-top:2px;">INFORME TÉCNICO Y PROFORMA OFICIAL DE EQUIPO</h2>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+              Proveedor: <strong id="rep-provider" style="color:#fff;">--</strong>
+            </div>
+          </div>
+          <div style="text-align:right; font-size:0.76rem;" class="mono">
+            <div>Estudiante: <strong id="rep-student">--</strong></div>
+            <div>Docente: <strong id="rep-teacher">--</strong></div>
+            <div>Fecha: <strong id="rep-date">--</strong> | T/C: <strong id="rep-tc">--</strong></div>
+            <div>Facturación: <strong id="rep-iva-label" style="color:var(--emerald);">--</strong></div>
+          </div>
+        </div>
+
+        <h4 class="mono" style="font-size:0.82rem; color:var(--cyan);">TABLA NRO. 2 — INVENTARIO Y COMPATIBILIDAD DEL HARDWARE</h4>
+        <div style="overflow-x:auto;">
+          <table class="report-table">
+            <thead><tr><th>Componente</th><th>Marca, modelo y especificaciones</th><th>Estado / compatibilidad</th></tr></thead>
+            <tbody id="rep-table-2"></tbody>
+          </table>
+        </div>
+
+        <h4 class="mono" style="font-size:0.82rem; color:var(--cyan);">TABLA NRO. 4 — SISTEMA OPERATIVO</h4>
+        <div style="overflow-x:auto;">
+          <table class="report-table">
+            <thead><tr><th>Campo</th><th>Registro</th></tr></thead>
+            <tbody id="rep-table-4"></tbody>
+          </table>
+        </div>
+
+        <h4 class="mono" style="font-size:0.82rem; color:var(--cyan);">TABLA NRO. 7 — PRESUPUESTO Y COSTO FINAL</h4>
+        <div style="overflow-x:auto;">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Componente / servicio</th>
+                <th>Marca / modelo o detalle</th>
+                <th class="text-right">Cant.</th>
+                <th class="text-right">P. unit. y moneda</th>
+                <th class="text-right">Subtotal Bs</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-7"></tbody>
+          </table>
+        </div>
+
+        <h4 class="mono" style="font-size:0.82rem; color:var(--cyan);">5. 1. RESUMEN ECONÓMICO</h4>
+        <div style="overflow-x:auto; max-width:520px;">
+          <table class="report-table">
+            <thead><tr><th>Concepto</th><th class="text-right">Importe Bs</th></tr></thead>
+            <tbody id="rep-summary"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. CATÁLOGO REAL COMPLETO: GALERÍA UNIVERSAL CENTER (LOCAL B-2)
+       Nota: Se usa el símbolo Unicode ″ (doble prima) para pulgadas.
+       ========================================================================= */
+    const CATEGORIES = [
+      { key: 'mobo', label: '1. Placa Madre', essential: true, filters: ['Todos', 'Intel', 'AMD', 'LGA1700', 'LGA1851', 'AM5', 'AM4', 'DDR5', 'DDR4'] },
+      { key: 'cpu', label: '2. Procesador', essential: true, filters: ['Todos', 'Intel', 'AMD', 'LGA1700', 'LGA1851', 'AM5', 'AM4'] },
+      { key: 'ram', label: '3. Memoria RAM', essential: true, filters: ['Todos', 'DDR5', 'DDR4', 'DDR3'] },
+      { key: 'storage', label: '4. Almacenamiento', essential: true, filters: ['Todos', 'M.2', 'SATA 2.5', 'HDD'] },
+      { key: 'gpu', label: '5. Tarjeta Gráfica', essential: true, filters: ['Todos', 'RTX 50', 'RTX 30', 'Básica', 'Integrada'] },
+      { key: 'psu', label: '6. Fuente de Poder', essential: true, filters: ['Todos', 'Gold', 'Bronze', 'Platinum'] },
+      { key: 'case', label: '7. Gabinete / Case', essential: true, filters: ['Todos', 'ATX', 'mATX', 'Combo'] },
+      { key: 'monitor', label: '8. Monitor', essential: true, filters: ['Todos', '1080p', '1440p', '4K'] },
+      { key: 'stabilizer', label: '9. Estabilizador', essential: true, filters: ['Todos', 'Forza', 'JBI'] },
+      { key: 'extra', label: '10. Red / Extras', essential: false, filters: ['Todos', 'WiFi', 'DVD'] },
+      { key: 'os', label: '11. Sistema Operativo', essential: false, filters: ['Todos', 'Windows', 'Linux'] }
+    ];
+
+    const DB = {
+      mobo: [
+        { id: 'mb-1', name: 'MSI PRO Z890-P WIFI DDR5 (ULTRA)', brand: 'Intel', price: 250, currency: 'USD', socket: 'LGA1851', ram: 'DDR5', form: 'ATX', wifi: true },
+        { id: 'mb-2', name: 'MSI B860 GAMING PLUS WIFI DDR5 (ULTRA)', brand: 'Intel', price: 210, currency: 'USD', socket: 'LGA1851', ram: 'DDR5', form: 'ATX', wifi: true },
+        { id: 'mb-3', name: 'ASUS PRIME B860M-A DDR5', brand: 'Intel', price: 1850, currency: 'BS', socket: 'LGA1851', ram: 'DDR5', form: 'mATX', wifi: false },
+        { id: 'mb-4', name: 'ASUS PRIME H810M-E DDR5 (ULTRA)', brand: 'Intel', price: 1065, currency: 'BS', socket: 'LGA1851', ram: 'DDR5', form: 'mATX', wifi: false },
+        { id: 'mb-5', name: 'ASUS PRIME B760M-A AX WIFI DDR5 12va-14va', brand: 'Intel', price: 2200, currency: 'BS', socket: 'LGA1700', ram: 'DDR5', form: 'mATX', wifi: true },
+        { id: 'mb-6', name: 'ASUS PRIME B760M-A DDR5 12va-14va', brand: 'Intel', price: 140, currency: 'USD', socket: 'LGA1700', ram: 'DDR5', form: 'mATX', wifi: false },
+        { id: 'mb-7', name: 'MSI B760M GAMING PLUS WIFI DDR5 12, 13va, 14va', brand: 'Intel', price: 145, currency: 'USD', socket: 'LGA1700', ram: 'DDR5', form: 'mATX', wifi: true },
+        { id: 'mb-8', name: 'ASROCK B760M-C WIFI OEM', brand: 'Intel', price: 1250, currency: 'BS', socket: 'LGA1700', ram: 'DDR5', form: 'mATX', wifi: true },
+        { id: 'mb-9', name: 'MSI PRO B760M-P DDR4', brand: 'Intel', price: 106, currency: 'USD', socket: 'LGA1700', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-10', name: 'ASROCK B760M-HDV/M.2 DDR4', brand: 'Intel', price: 1150, currency: 'BS', socket: 'LGA1700', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-11', name: 'ASROCK B660M-HDV DDR4', brand: 'Intel', price: 1050, currency: 'BS', socket: 'LGA1700', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-12', name: 'ASUS PRIME H610M-F DDR4', brand: 'Intel', price: 90, currency: 'USD', socket: 'LGA1700', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-13', name: 'ASROCK H610M/AC WIFI DDR4', brand: 'Intel', price: 1050, currency: 'BS', socket: 'LGA1700', ram: 'DDR4', form: 'mATX', wifi: true },
+        { id: 'mb-14', name: 'ASROCK H610M-H2 M.2 DDR4', brand: 'Intel', price: 900, currency: 'BS', socket: 'LGA1700', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-15', name: 'MSI Z590-A PRO 10ma y 11va', brand: 'Intel', price: 1550, currency: 'BS', socket: 'LGA1200', ram: 'DDR4', form: 'ATX', wifi: false },
+        { id: 'mb-16', name: 'COLORFUL B560 M-D PRO', brand: 'Intel', price: 1050, currency: 'BS', socket: 'LGA1200', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-17', name: 'ASROCK H470 M-HDV', brand: 'Intel', price: 800, currency: 'BS', socket: 'LGA1200', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-18', name: 'MSI H510M-B', brand: 'Intel', price: 800, currency: 'BS', socket: 'LGA1200', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-19', name: 'MSI B365 M PRO-VH', brand: 'Intel', price: 750, currency: 'BS', socket: 'LGA1151', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-20', name: 'ASUS PRIME B840M-A WIFI', brand: 'AMD', price: 180, currency: 'USD', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: true },
+        { id: 'mb-21', name: 'ASUS PRIME B850M-A', brand: 'AMD', price: 185, currency: 'USD', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: false },
+        { id: 'mb-22', name: 'ASUS PRIME B840M-A', brand: 'AMD', price: 160, currency: 'USD', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: false },
+        { id: 'mb-23', name: 'MSI PRO B650M-P WIFI', brand: 'AMD', price: 170, currency: 'USD', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: true },
+        { id: 'mb-24', name: 'MSI PRO B840M-P WIFI6E', brand: 'AMD', price: 180, currency: 'USD', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: true },
+        { id: 'mb-25', name: 'ASROCK B650M-C W OEM', brand: 'AMD', price: 1600, currency: 'BS', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: true },
+        { id: 'mb-26', name: 'ASUS PRIME B650M-A II DDR5 AM5', brand: 'AMD', price: 165, currency: 'USD', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: false },
+        { id: 'mb-27', name: 'ASUS PRIME B650M-F DDR5 AM5', brand: 'AMD', price: 1250, currency: 'BS', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: false },
+        { id: 'mb-28', name: 'ASUS TUF A620M-PLUS WIFI DDR5', brand: 'AMD', price: 90, currency: 'USD', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: true },
+        { id: 'mb-29', name: 'ASROCK B650M-H/M.2+ DDR5 AM5', brand: 'AMD', price: 1200, currency: 'BS', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: false },
+        { id: 'mb-30', name: 'ASUS PRIME A620M-K DDR5', brand: 'AMD', price: 85, currency: 'USD', socket: 'AM5', ram: 'DDR5', form: 'mATX', wifi: false },
+        { id: 'mb-31', name: 'ASUS PRIME B550M-A WIFI II', brand: 'AMD', price: 1400, currency: 'BS', socket: 'AM4', ram: 'DDR4', form: 'mATX', wifi: true },
+        { id: 'mb-32', name: 'ASROCK B550 PHANTOM GAMING WIFI', brand: 'AMD', price: 1350, currency: 'BS', socket: 'AM4', ram: 'DDR4', form: 'ATX', wifi: true },
+        { id: 'mb-33', name: 'ASROCK B550 PHANTOM GAMING', brand: 'AMD', price: 1000, currency: 'BS', socket: 'AM4', ram: 'DDR4', form: 'ATX', wifi: false },
+        { id: 'mb-34', name: 'ASROCK B550M-HDV DDR4', brand: 'AMD', price: 980, currency: 'BS', socket: 'AM4', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-35', name: 'ASUS TUF GAMING A520M-PLUS WIFI', brand: 'AMD', price: 1250, currency: 'BS', socket: 'AM4', ram: 'DDR4', form: 'mATX', wifi: true },
+        { id: 'mb-36', name: 'ASROCK B450M/AC R2.0 WIFI', brand: 'AMD', price: 1250, currency: 'BS', socket: 'AM4', ram: 'DDR4', form: 'mATX', wifi: true },
+        { id: 'mb-37', name: 'ASROCK B450M-HDV R4.0', brand: 'AMD', price: 780, currency: 'BS', socket: 'AM4', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-38', name: 'ASUS PRIME A520M-A II', brand: 'AMD', price: 80, currency: 'USD', socket: 'AM4', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-39', name: 'ASUS PRIME A520M-K', brand: 'AMD', price: 75, currency: 'USD', socket: 'AM4', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-40', name: 'ASROCK A520M-HDV', brand: 'AMD', price: 800, currency: 'BS', socket: 'AM4', ram: 'DDR4', form: 'mATX', wifi: false },
+        { id: 'mb-41', name: 'MSI A520M-A PRO', brand: 'AMD', price: 800, currency: 'BS', socket: 'AM4', ram: 'DDR4', form: 'mATX', wifi: false }
+      ],
+      cpu: [
+        { id: 'cpu-1', name: 'INTEL CORE ULTRA 7 265K', brand: 'Intel', price: 390, currency: 'USD', socket: 'LGA1851', peakWatts: 125, score: 92, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-2', name: 'INTEL CORE ULTRA 5 245K', brand: 'Intel', price: 230, currency: 'USD', socket: 'LGA1851', peakWatts: 125, score: 82, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-3', name: 'INTEL CORE ULTRA 5 225', brand: 'Intel', price: 205, currency: 'USD', socket: 'LGA1851', peakWatts: 65, score: 75, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-4', name: 'INTEL CORE i7 14700 14va Generación BOX', brand: 'Intel', price: 430, currency: 'USD', socket: 'LGA1700', peakWatts: 150, score: 93, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-5', name: 'INTEL CORE i7 14700 14va Generación OEM', brand: 'Intel', price: 390, currency: 'USD', socket: 'LGA1700', peakWatts: 150, score: 93, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-6', name: 'INTEL CORE i7 14700F 14va Generación BOX', brand: 'Intel', price: 400, currency: 'USD', socket: 'LGA1700', peakWatts: 150, score: 92, hasIGPU: false, hasBoxCooler: true },
+        { id: 'cpu-7', name: 'INTEL CORE i5 14400 OEM', brand: 'Intel', price: 220, currency: 'USD', socket: 'LGA1700', peakWatts: 65, score: 78, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-8', name: 'INTEL CORE i9 13900K', brand: 'Intel', price: 520, currency: 'USD', socket: 'LGA1700', peakWatts: 200, score: 96, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-9', name: 'INTEL CORE i7 12700K OEM', brand: 'Intel', price: 350, currency: 'USD', socket: 'LGA1700', peakWatts: 150, score: 86, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-10', name: 'INTEL CORE i7 12700', brand: 'Intel', price: 350, currency: 'USD', socket: 'LGA1700', peakWatts: 125, score: 84, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-11', name: 'INTEL CORE i5 13400F', brand: 'Intel', price: 200, currency: 'USD', socket: 'LGA1700', peakWatts: 65, score: 76, hasIGPU: false, hasBoxCooler: true },
+        { id: 'cpu-12', name: 'INTEL CORE i5 12400', brand: 'Intel', price: 220, currency: 'USD', socket: 'LGA1700', peakWatts: 65, score: 73, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-13', name: 'INTEL CORE i3 12100', brand: 'Intel', price: 1200, currency: 'BS', socket: 'LGA1700', peakWatts: 60, score: 62, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-14', name: 'INTEL CORE i5 11400F', brand: 'Intel', price: 165, currency: 'USD', socket: 'LGA1200', peakWatts: 65, score: 64, hasIGPU: false, hasBoxCooler: true },
+        { id: 'cpu-15', name: 'INTEL CORE i3 10100F', brand: 'Intel', price: 70, currency: 'USD', socket: 'LGA1200', peakWatts: 65, score: 50, hasIGPU: false, hasBoxCooler: true },
+        { id: 'cpu-16', name: 'AMD RYZEN 9 9950X 3D', brand: 'AMD', price: 750, currency: 'USD', socket: 'AM5', peakWatts: 170, score: 100, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-17', name: 'AMD RYZEN 9 9900X 3D', brand: 'AMD', price: 710, currency: 'USD', socket: 'AM5', peakWatts: 120, score: 97, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-18', name: 'AMD RYZEN 9 9900X', brand: 'AMD', price: 430, currency: 'USD', socket: 'AM5', peakWatts: 120, score: 92, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-19', name: 'AMD RYZEN 7 9800X3D', brand: 'AMD', price: 525, currency: 'USD', socket: 'AM5', peakWatts: 120, score: 99, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-20', name: 'AMD RYZEN 7 9700X', brand: 'AMD', price: 385, currency: 'USD', socket: 'AM5', peakWatts: 65, score: 89, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-21', name: 'AMD RYZEN 5 9600X', brand: 'AMD', price: 385, currency: 'USD', socket: 'AM5', peakWatts: 65, score: 84, hasIGPU: true, hasBoxCooler: false },
+        { id: 'cpu-22', name: 'AMD RYZEN 7 8700G', brand: 'AMD', price: 280, currency: 'USD', socket: 'AM5', peakWatts: 65, score: 80, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-23', name: 'AMD RYZEN 5 8600G', brand: 'AMD', price: 180, currency: 'USD', socket: 'AM5', peakWatts: 65, score: 74, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-24', name: 'AMD RYZEN 5 8500G', brand: 'AMD', price: 150, currency: 'USD', socket: 'AM5', peakWatts: 65, score: 68, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-25', name: 'AMD RYZEN 7 5700X OEM', brand: 'AMD', price: 200, currency: 'USD', socket: 'AM4', peakWatts: 65, score: 77, hasIGPU: false, hasBoxCooler: false },
+        { id: 'cpu-26', name: 'AMD RYZEN 5 5600GT', brand: 'AMD', price: 2100, currency: 'BS', socket: 'AM4', peakWatts: 65, score: 70, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-27', name: 'AMD RYZEN 5 5600', brand: 'AMD', price: 120, currency: 'USD', socket: 'AM4', peakWatts: 65, score: 72, hasIGPU: false, hasBoxCooler: true },
+        { id: 'cpu-28', name: 'AMD RYZEN 5 4600G', brand: 'AMD', price: 150, currency: 'USD', socket: 'AM4', peakWatts: 65, score: 58, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-29', name: 'AMD RYZEN 3 3200G', brand: 'AMD', price: 80, currency: 'USD', socket: 'AM4', peakWatts: 65, score: 45, hasIGPU: true, hasBoxCooler: true },
+        { id: 'cpu-30', name: 'AMD ATHLON 3000G', brand: 'AMD', price: 700, currency: 'BS', socket: 'AM4', peakWatts: 35, score: 35, hasIGPU: true, hasBoxCooler: true }
+      ],
+      ram: [
+        { id: 'ram-1', name: 'DDR3 4 GB 1600 VALUE TECH', price: 250, currency: 'BS', type: 'DDR3', gb: 4 },
+        { id: 'ram-2', name: 'DDR3 8 GB 1600 VALUE TECH', price: 400, currency: 'BS', type: 'DDR3', gb: 8 },
+        { id: 'ram-3', name: 'DDR4 8 GB sin disipador', price: 800, currency: 'BS', type: 'DDR4', gb: 8 },
+        { id: 'ram-4', name: 'DDR4 8 GB 3200 HIKSEMI C/D', price: 850, currency: 'BS', type: 'DDR4', gb: 8 },
+        { id: 'ram-5', name: 'DDR4 8 GB 3600 CON DISIPADOR RGB', price: 900, currency: 'BS', type: 'DDR4', gb: 8 },
+        { id: 'ram-6', name: 'DDR4 16 GB CON DISIPADOR 3200 C/D', price: 1400, currency: 'BS', type: 'DDR4', gb: 16 },
+        { id: 'ram-7', name: 'DDR4 16 GB RGB con disipador', price: 1500, currency: 'BS', type: 'DDR4', gb: 16 },
+        { id: 'ram-8', name: 'DDR5 16 GB ADATA S/D', price: 2300, currency: 'BS', type: 'DDR5', gb: 16 },
+        { id: 'ram-9', name: 'DDR5 16 GB CON DISIPADOR', price: 2650, currency: 'BS', type: 'DDR5', gb: 16 }
+      ],
+      storage: [
+        { id: 'sto-1', name: 'M.2 SATA 256 GB DATO', price: 600, currency: 'BS', type: 'M.2' },
+        { id: 'sto-2', name: 'M.2 256 GB DATO', price: 600, currency: 'BS', type: 'M.2' },
+        { id: 'sto-3', name: 'M.2 512 GB LEXAR', price: 1000, currency: 'BS', type: 'M.2' },
+        { id: 'sto-4', name: 'M.2 SATA 512 GB BILLION', price: 980, currency: 'BS', type: 'M.2' },
+        { id: 'sto-5', name: 'M.2 SATA 1 TB HIKSEMI WAVE', price: 1900, currency: 'BS', type: 'M.2' },
+        { id: 'sto-6', name: 'M.2 1 TB APACER', price: 1800, currency: 'BS', type: 'M.2' },
+        { id: 'sto-7', name: 'M.2 1 TB CRUCIAL', price: 1950, currency: 'BS', type: 'M.2' },
+        { id: 'sto-8', name: 'SÓLIDO 1 TB APACER SATA 2.5', price: 3500, currency: 'BS', type: 'SATA 2.5' },
+        { id: 'sto-9', name: 'SÓLIDO 1 TB ADATA SATA 2.5', price: 1400, currency: 'BS', type: 'SATA 2.5' },
+        { id: 'sto-10', name: 'SÓLIDO 512 GB DATO 2.5', price: 850, currency: 'BS', type: 'SATA 2.5' },
+        { id: 'sto-11', name: 'SÓLIDO 480 GB LENOVO 2.5', price: 850, currency: 'BS', type: 'SATA 2.5' },
+        { id: 'sto-12', name: 'SÓLIDO 240 GB CRUCIAL BX500', price: 700, currency: 'BS', type: 'SATA 2.5' },
+        { id: 'sto-13', name: 'SÓLIDO 256 GB HIKSEMI-APACER', price: 600, currency: 'BS', type: 'SATA 2.5' },
+        { id: 'sto-14', name: 'DISCO 4 TB WESTERN DIGITAL PC', price: 1400, currency: 'BS', type: 'HDD' }
+      ],
+      gpu: [
+        { id: 'gpu-0', name: 'Sin GPU dedicada (Usar gráficos integrados iGPU)', price: 0, currency: 'BS', watts: 0, lengthMm: 0, score: 20, tag: 'Integrada', integrated: true },
+        { id: 'gpu-1', name: 'BIOSTAR GEFORCE 610 2GB DDR3', price: 580, currency: 'BS', watts: 30, lengthMm: 150, score: 10, tag: 'Básica' },
+        { id: 'gpu-2', name: 'INNO3D GEFORCE GT 710 2GB DDR3', price: 750, currency: 'BS', watts: 25, lengthMm: 150, score: 12, tag: 'Básica' },
+        { id: 'gpu-3', name: 'BIOSTAR GEFORCE GT 730 2 GB DDR3', price: 800, currency: 'BS', watts: 40, lengthMm: 160, score: 16, tag: 'Básica' },
+        { id: 'gpu-4', name: 'ASUS GEFORCE NVIDIA GT 730 2 GB DDR5', price: 800, currency: 'BS', watts: 40, lengthMm: 160, score: 18, tag: 'Básica' },
+        { id: 'gpu-5', name: 'GEFORCE NVIDIA GT 730 4 GB DDR3', price: 950, currency: 'BS', watts: 45, lengthMm: 165, score: 19, tag: 'Básica' },
+        { id: 'gpu-6', name: 'ASUS GEFORCE NVIDIA GT 1030 2 GB DDR5', price: 950, currency: 'BS', watts: 35, lengthMm: 175, score: 28, tag: 'Básica' },
+        { id: 'gpu-7', name: 'BIOSTAR GEFORCE GT1030 4 GB DDR4', price: 1300, currency: 'BS', watts: 35, lengthMm: 175, score: 26, tag: 'Básica' },
+        { id: 'gpu-8', name: 'BIOSTAR GTX1050 4 GB DDR5', price: 1650, currency: 'BS', watts: 75, lengthMm: 200, score: 42, tag: 'Básica' },
+        { id: 'gpu-9', name: 'BIOSTAR RX 560 4 GB DDR5', price: 2200, currency: 'BS', watts: 80, lengthMm: 210, score: 44, tag: 'Básica' },
+        { id: 'gpu-10', name: 'INNO3D GEFORCE RTX 3050 6 GB DDR6', price: 260, currency: 'USD', watts: 115, lengthMm: 222, score: 62, tag: 'RTX 30' },
+        { id: 'gpu-11', name: 'ASUS DUAL GEFORCE RTX 3050 6 GB DDR6', price: 265, currency: 'USD', watts: 115, lengthMm: 201, score: 63, tag: 'RTX 30' },
+        { id: 'gpu-12', name: 'ASUS DUAL RTX 5060 8 GB GDDR6', price: 405, currency: 'USD', watts: 150, lengthMm: 230, score: 78, tag: 'RTX 50' },
+        { id: 'gpu-13', name: 'ASUS DUAL RTX 5060 8 GB GDDR7', price: 460, currency: 'USD', watts: 155, lengthMm: 230, score: 80, tag: 'RTX 50' },
+        { id: 'gpu-14', name: 'GIGABYTE AERO RTX5060 8 GB GDDR7', price: 465, currency: 'USD', watts: 155, lengthMm: 280, score: 80, tag: 'RTX 50' },
+        { id: 'gpu-15', name: 'ASUS PRIME RTX 5060 8 GB GDDR7', price: 470, currency: 'USD', watts: 155, lengthMm: 268, score: 81, tag: 'RTX 50' },
+        { id: 'gpu-16', name: 'MSI GAMING TRIO RTX5060Ti 8 GB', price: 530, currency: 'USD', watts: 180, lengthMm: 305, score: 85, tag: 'RTX 50' },
+        { id: 'gpu-17', name: 'MSI VENTUS 2X RTX 5060Ti 16 GB GDDR7', price: 710, currency: 'USD', watts: 185, lengthMm: 240, score: 88, tag: 'RTX 50' },
+        { id: 'gpu-18', name: 'ASUS PRIME RTX 5060 Ti 16 GB GDDR7', price: 820, currency: 'USD', watts: 185, lengthMm: 275, score: 88, tag: 'RTX 50' },
+        { id: 'gpu-19', name: 'MSI VENTUS RTX5070 12 GB', price: 640, currency: 'USD', watts: 250, lengthMm: 290, score: 94, tag: 'RTX 50' },
+        { id: 'gpu-20', name: 'ASUS DUAL RTX 5070 12 GB GDDR7', price: 770, currency: 'USD', watts: 250, lengthMm: 267, score: 95, tag: 'RTX 50' }
+      ],
+      psu: [
+        { id: 'psu-1', name: 'FUENTE REAL SEASONIC 500 W GOLD', price: 750, currency: 'BS', watts: 500, cert: 'Gold' },
+        { id: 'psu-2', name: 'FUENTE GAMDIAS 650W BRONZE', price: 50, currency: 'USD', watts: 650, cert: 'Bronze' },
+        { id: 'psu-3', name: 'FUENTE REAL AZZA 650 W BRONCE', price: 50, currency: 'USD', watts: 650, cert: 'Bronze' },
+        { id: 'psu-4', name: 'FUENTE DEEP COOL 650W BRONCE', price: 675, currency: 'BS', watts: 650, cert: 'Bronze' },
+        { id: 'psu-5', name: 'FUENTE REAL AZZA 750 W BRONCE', price: 65, currency: 'USD', watts: 750, cert: 'Bronze' },
+        { id: 'psu-6', name: 'FUENTE DEEP COOL 750W BRONZE', price: 76, currency: 'USD', watts: 750, cert: 'Bronze' },
+        { id: 'psu-7', name: 'FUENTE GAMDIAS HELIOS 750W GOLD', price: 80, currency: 'USD', watts: 750, cert: 'Gold' },
+        { id: 'psu-8', name: 'FUENTE GAMDIAS HELIOS 850W SILVER', price: 90, currency: 'USD', watts: 850, cert: 'Silver' },
+        { id: 'psu-9', name: 'FUENTE REAL AZZA 850 W GOLD', price: 110, currency: 'USD', watts: 850, cert: 'Gold' },
+        { id: 'psu-10', name: 'FUENTE REAL DEEP COOL 850 W GOLD', price: 135, currency: 'USD', watts: 850, cert: 'Gold' },
+        { id: 'psu-11', name: 'FUENTE REAL AZZA 1000W PLATINUM', price: 156, currency: 'USD', watts: 1000, cert: 'Platinum' }
+      ],
+      case: [
+        { id: 'cas-1', name: 'COMBO GAMDIAS E4M teclado, mouse, fuente', price: 500, currency: 'BS', maxForm: 'mATX', maxGpuMm: 250, fans: 1, combo: true },
+        { id: 'cas-2', name: 'COMBO CRONEX teclado, mouse, parlante, fuente', price: 600, currency: 'BS', maxForm: 'mATX', maxGpuMm: 250, fans: 1, combo: true },
+        { id: 'cas-3', name: 'COMBO QUANTIK teclado, mouse, parlante, fuente', price: 600, currency: 'BS', maxForm: 'mATX', maxGpuMm: 250, fans: 1, combo: true },
+        { id: 'cas-4', name: 'COMBO IRIS teclado, mouse, fuente', price: 650, currency: 'BS', maxForm: 'mATX', maxGpuMm: 250, fans: 1, combo: true },
+        { id: 'cas-5', name: 'CASE SUELTO DELUX con fuente', price: 700, currency: 'BS', maxForm: 'ATX', maxGpuMm: 290, fans: 1, combo: true },
+        { id: 'cas-6', name: 'CASE SUELTO GAMDIAS MARS E5M con fuente', price: 500, currency: 'BS', maxForm: 'mATX', maxGpuMm: 270, fans: 1, combo: true },
+        { id: 'cas-7', name: 'CASE SUELTO ANTEC VX100M', price: 500, currency: 'BS', maxForm: 'mATX', maxGpuMm: 275, fans: 1 },
+        { id: 'cas-8', name: 'CASE SUELTO DELUX DLC 052', price: 600, currency: 'BS', maxForm: 'ATX', maxGpuMm: 290, fans: 1 },
+        { id: 'cas-9', name: 'CASE SUELTO SHARKOON RGB', price: 600, currency: 'BS', maxForm: 'ATX', maxGpuMm: 310, fans: 2 },
+        { id: 'cas-10', name: 'CASE SUELTO KOLINK', price: 400, currency: 'BS', maxForm: 'mATX', maxGpuMm: 260, fans: 1 },
+        { id: 'cas-11', name: 'CASE GAMDIAS RGB GC10M NEGRO', price: 650, currency: 'BS', maxForm: 'mATX', maxGpuMm: 300, fans: 3 },
+        { id: 'cas-12', name: 'CASE GAMDIAS RGB GC9M NEGRO', price: 500, currency: 'BS', maxForm: 'mATX', maxGpuMm: 285, fans: 3 },
+        { id: 'cas-13', name: 'CASE DEEP COOL CC560 BLANCO', price: 750, currency: 'BS', maxForm: 'ATX', maxGpuMm: 370, fans: 4 },
+        { id: 'cas-14', name: 'CASE DEEP COOL CC550', price: 650, currency: 'BS', maxForm: 'ATX', maxGpuMm: 370, fans: 4 },
+        { id: 'cas-15', name: 'CASE DEEP COOL CG530 4F', price: 950, currency: 'BS', maxForm: 'ATX', maxGpuMm: 410, fans: 4 },
+        { id: 'cas-16', name: 'CASE DEEP COOL MATREXX 55 MESH', price: 1000, currency: 'BS', maxForm: 'ATX', maxGpuMm: 370, fans: 4 },
+        { id: 'cas-17', name: 'CASE DEEP COOL MATREXX 50', price: 1000, currency: 'BS', maxForm: 'ATX', maxGpuMm: 370, fans: 4 },
+        { id: 'cas-18', name: 'CASE DEEP COOL MATREXX 55', price: 1000, currency: 'BS', maxForm: 'ATX', maxGpuMm: 370, fans: 4 },
+        { id: 'cas-19', name: 'CASE BITFENIX GAINOVA MESH ARGB 4 fan', price: 1100, currency: 'BS', maxForm: 'ATX', maxGpuMm: 350, fans: 4 },
+        { id: 'cas-20', name: 'CASE BITFENIX ENSO MESH', price: 1100, currency: 'BS', maxForm: 'ATX', maxGpuMm: 340, fans: 4 }
+      ],
+      monitor: [
+        { id: 'mon-1', name: 'ACER 21.5″ FHD 100Hz', price: 85, currency: 'USD', res: '1080p', hz: 100 },
+        { id: 'mon-2', name: 'ASUS 22″ FHD', price: 86, currency: 'USD', res: '1080p', hz: 75 },
+        { id: 'mon-3', name: 'SAMSUNG 22″ PLANO', price: 980, currency: 'BS', res: '1080p', hz: 75 },
+        { id: 'mon-4', name: 'MONITOR AON 24″ 100Hz OFERTA', price: 1160, currency: 'BS', res: '1080p', hz: 100 },
+        { id: 'mon-5', name: 'TEROS 24″ IPS 120Hz', price: 1050, currency: 'BS', res: '1080p', hz: 120 },
+        { id: 'mon-6', name: 'ASROCK 25″ 120Hz FHD', price: 1250, currency: 'BS', res: '1080p', hz: 120 },
+        { id: 'mon-7', name: 'ACER 23.8″ 120Hz IPS FHD', price: 1400, currency: 'BS', res: '1080p', hz: 120 },
+        { id: 'mon-8', name: 'XIAOMI 24″ 100Hz FHD', price: 90, currency: 'USD', res: '1080p', hz: 100 },
+        { id: 'mon-9', name: 'SAMSUNG 24″ PLANO 100Hz', price: 100, currency: 'USD', res: '1080p', hz: 100 },
+        { id: 'mon-10', name: 'SAMSUNG 24″ PLANO 120Hz S24F320GAN', price: 1500, currency: 'BS', res: '1080p', hz: 120 },
+        { id: 'mon-11', name: 'APOLO 27″ FHD 120Hz', price: 1250, currency: 'BS', res: '1080p', hz: 120 },
+        { id: 'mon-12', name: 'TEROS 27″ IPS 100Hz', price: 1250, currency: 'BS', res: '1080p', hz: 100 },
+        { id: 'mon-13', name: 'CRONEX 27″ FLAT IPS 75Hz', price: 110, currency: 'USD', res: '1080p', hz: 75 },
+        { id: 'mon-14', name: 'XIAOMI 27″ A27i 100Hz FHD', price: 1250, currency: 'BS', res: '1080p', hz: 100 },
+        { id: 'mon-15', name: 'ASROCK 27″ FHD', price: 120, currency: 'USD', res: '1080p', hz: 100 },
+        { id: 'mon-16', name: 'SAMSUNG 27″ FLAT IPS 75Hz', price: 125, currency: 'USD', res: '1080p', hz: 75 },
+        { id: 'mon-17', name: 'SAMSUNG 32″ CURVO R500', price: 2600, currency: 'BS', res: '1080p', hz: 75 },
+        { id: 'mon-18', name: 'SAMSUNG 24″ ODYSSEY G3 180Hz', price: 135, currency: 'USD', res: '1080p', hz: 180 },
+        { id: 'mon-19', name: 'SAMSUNG 32″ ODYSSEY G3 180Hz', price: 240, currency: 'USD', res: '1080p', hz: 180 },
+        { id: 'mon-20', name: 'MSI 27″ G27C3F 180Hz CURVO', price: 2200, currency: 'BS', res: '1080p', hz: 180 },
+        { id: 'mon-21', name: 'MONITOR XIAOMI 27″ G27Q 2K', price: 200, currency: 'USD', res: '1440p', hz: 165 },
+        { id: 'mon-22', name: 'MONITOR XIAOMI 27″ A27Ui 4K 60Hz', price: 260, currency: 'USD', res: '4K', hz: 60 }
+      ],
+      stabilizer: [
+        { id: 'stb-1', name: 'ESTABILIZADOR JBI 1300VA', brand: 'JBI', price: 220, currency: 'BS', va: 1300, maxWatts: 650 },
+        { id: 'stb-2', name: 'ESTABILIZADOR FORZA 1000 VA', brand: 'Forza', price: 14, currency: 'USD', va: 1000, maxWatts: 500 },
+        { id: 'stb-3', name: 'ESTABILIZADOR FORZA 1200 VA', brand: 'Forza', price: 20, currency: 'USD', va: 1200, maxWatts: 600 },
+        { id: 'stb-4', name: 'ESTABILIZADOR FORZA 3200 VA', brand: 'Forza', price: 35, currency: 'USD', va: 3200, maxWatts: 1600 }
+      ],
+      extra: [
+        { id: 'ext-0', name: 'Ninguno / WiFi integrado en placa madre', price: 0, currency: 'BS', tag: 'WiFi' },
+        { id: 'ext-1', name: 'WIFI TIENDA 2 ANTENAS', price: 200, currency: 'BS', tag: 'WiFi' },
+        { id: 'ext-2', name: 'WIFI USB EXTERNO 2 ANTENAS TP-LINK', price: 250, currency: 'BS', tag: 'WiFi' },
+        { id: 'ext-3', name: 'COPIADOR DVD PLEXTOR SATA interno', price: 260, currency: 'BS', tag: 'DVD' },
+        { id: 'ext-4', name: 'COPIADOR DVD ASUS (Lector Externo)', price: 380, currency: 'BS', tag: 'DVD' }
+      ],
+      os: [
+        { id: 'os-1', name: 'Windows 11 Pro 64-bit (Evaluación Académica VM)', price: 0, currency: 'BS', tag: 'Windows', isEval: true, badge: 'Evaluación Académica', license: 'Evaluación Académica (VM)', bootloader: 'Windows Boot Manager (UEFI/GPT)', fs: 'GPT / NTFS (UEFI)' },
+        { id: 'os-2', name: 'Windows 11 Home 64-bit (Licencia OEM)', price: 120, currency: 'BS', tag: 'Windows', badge: 'Licencia OEM', license: 'Licencia OEM', bootloader: 'Windows Boot Manager (UEFI/GPT)', fs: 'GPT / NTFS (UEFI)' },
+        { id: 'os-3', name: 'Windows 11 Pro 64-bit (Licencia OEM)', price: 150, currency: 'BS', tag: 'Windows', badge: 'Licencia OEM', license: 'Licencia OEM', bootloader: 'Windows Boot Manager (UEFI/GPT)', fs: 'GPT / NTFS (UEFI)' },
+        { id: 'os-4', name: 'Windows 11 Home 64-bit (Licencia Retail)', price: 139, currency: 'USD', tag: 'Windows', badge: 'Licencia Retail Oficial', license: 'Licencia Retail Oficial', bootloader: 'Windows Boot Manager (UEFI/GPT)', fs: 'GPT / NTFS (UEFI)' },
+        { id: 'os-5', name: 'Windows 11 Pro 64-bit (Licencia Retail)', price: 199, currency: 'USD', tag: 'Windows', badge: 'Licencia Retail Oficial', license: 'Licencia Retail Oficial', bootloader: 'Windows Boot Manager (UEFI/GPT)', fs: 'GPT / NTFS (UEFI)' },
+        { id: 'os-6', name: 'Windows 10 Pro 64-bit (Licencia OEM)', price: 100, currency: 'BS', tag: 'Windows', badge: 'Licencia OEM', license: 'Licencia OEM', bootloader: 'Windows Boot Manager (UEFI/GPT)', fs: 'GPT / NTFS (UEFI)' },
+        { id: 'os-7', name: 'Ubuntu 24.04 LTS Desktop (64-bit)', price: 0, currency: 'BS', tag: 'Linux', isFreeSoftware: true, badge: 'Software Libre (GPL)', license: 'Software Libre (GPL)', bootloader: 'GRUB 2 (UEFI/GPT)', fs: 'GPT / ext4 (UEFI)' },
+        { id: 'os-8', name: 'Linux Mint 22 Cinnamon (64-bit)', price: 0, currency: 'BS', tag: 'Linux', isFreeSoftware: true, badge: 'Software Libre (GPL)', license: 'Software Libre (GPL)', bootloader: 'GRUB 2 (UEFI/GPT)', fs: 'GPT / ext4 (UEFI)' },
+        { id: 'os-9', name: 'Fedora 41 Workstation (64-bit)', price: 0, currency: 'BS', tag: 'Linux', isFreeSoftware: true, badge: 'Software Libre (GPL)', license: 'Software Libre (GPL)', bootloader: 'GRUB 2 (UEFI/GPT)', fs: 'GPT / Btrfs (UEFI)' },
+        { id: 'os-10', name: 'Debian 12 Bookworm (64-bit)', price: 0, currency: 'BS', tag: 'Linux', isFreeSoftware: true, badge: 'Software Libre (GPL)', license: 'Software Libre (GPL)', bootloader: 'GRUB 2 (UEFI/GPT)', fs: 'GPT / ext4 (UEFI)' },
+        { id: 'os-11', name: 'Pop!_OS 24.04 Gaming (NVIDIA)', price: 0, currency: 'BS', tag: 'Linux', isFreeSoftware: true, badge: 'Software Libre (GPL)', license: 'Software Libre (GPL)', bootloader: 'systemd-boot (UEFI/GPT)', fs: 'GPT / ext4 (UEFI)' },
+        { id: 'os-12', name: 'Arch Linux Rolling (64-bit)', price: 0, currency: 'BS', tag: 'Linux', isFreeSoftware: true, badge: 'Software Libre (GPL)', license: 'Software Libre (GPL)', bootloader: 'GRUB 2 (UEFI/GPT)', fs: 'GPT / ext4 (UEFI)' }
+      ]
+    };
+
+    const ASSEMBLY_STEPS = [
+      { step: 1, title: 'Preparar gabinete y separadores (ESD)', key: 'case', desc: 'Coloca la pulsera antiestática ESD, retira el panel lateral y verifica los separadores (standoffs) del gabinete.' },
+      { step: 2, title: 'Instalar Placa Madre en el chasis', key: 'mobo', desc: 'Coloca el escudo I/O trasero, asienta la placa madre sobre los separadores y ajusta los tornillos.' },
+      { step: 3, title: 'Instalar Procesador (CPU) en socket', key: 'cpu', desc: 'Alinea el indicador triangular del procesador en el socket sin aplicar fuerza y cierra la palanca de retención.' },
+      { step: 4, title: 'Aplicar pasta térmica y montar Disipador', key: 'cpu', desc: 'Aplica pasta térmica en el IHS, fija el cooler BOX/dedicado en cruz y conecta el cable al cabezal CPU_FAN.' },
+      { step: 5, title: 'Insertar Módulos de Memoria RAM', key: 'ram', desc: 'Abre las trabas de las ranuras DIMM (A2 y B2 para Dual Channel) y presiona firmemente hasta escuchar el clic.' },
+      { step: 6, title: 'Instalar Almacenamiento SSD M.2 / SATA', key: 'storage', desc: 'Inserta el SSD M.2 en el puerto NVMe/SATA y asegúralo con su tornillo de fijación.' },
+      { step: 7, title: 'Montar Fuente de Poder y cableado interno', key: 'psu', desc: 'Atornilla la fuente ATX y conecta ATX 24-pin, EPS 8-pin CPU, cable PCIe y conectores del panel frontal.' },
+      { step: 8, title: 'Instalar Tarjeta Gráfica (GPU) PCIe x16', key: 'gpu', desc: 'Inserta la tarjeta gráfica en la ranura PCIe x16 principal, atornilla el bracket y conecta su alimentación.' },
+      { step: 9, title: 'Cerrar panel lateral y verificar flujo de aire', key: 'case', desc: 'Ordena el cableado trasero, coloca el panel lateral y comprueba que los ventiladores giren sin obstrucción.' },
+      { step: 10, title: 'Conexiones Externas (Monitor, Forza y USB)', key: 'monitor', desc: 'Conecta el cable AC de la PC y Monitor al Estabilizador Forza, DisplayPort/HDMI de la GPU al Monitor 2K y periféricos USB.' }
+    ];
+
+    /* =========================================================================
+       2. ESTADO GLOBAL
+       ========================================================================= */
+    const state = {
+      phase: 1,
+      activeCat: 'mobo',
+      activeFilter: 'Todos',
+      exchangeRate: 6.96,
+      ivaMode: 'none',
+      serviceCost: 0,
+      ramQty: 2,
+      selected: {},
+      isCompatible: false,
+      assemblyDone: 0,
+      poweredOn: false,
+      xmpOn: false,
+      bootOrder: ['USB UEFI (Instalador Windows 11 / Linux)', 'SSD M.2 Principal del Sistema', 'Unidad Óptica / Red PXE'],
+      biosTimer: null,
+      stressRunning: false
+    };
+
+    /* =========================================================================
+       3. UTILIDADES ECONÓMICAS, IVA BOLIVIA Y AUDIO
+       ========================================================================= */
+    function toBs(item, qty) {
+      const q = qty || 1;
+      if (!item) return 0;
+      const base = item.currency === 'USD' ? item.price * state.exchangeRate : item.price;
+      return base * q;
+    }
+
+    function formatOrig(item) {
+      if (!item) return 'Bs 0.00';
+      return item.currency === 'USD' ? '$' + item.price.toFixed(2) : 'Bs ' + item.price.toFixed(2);
+    }
+
+    function calcIva(subtotalBs) {
+      if (state.ivaMode === 'comercial') return subtotalBs * 0.13;
+      if (state.ivaMode === 'ley843') return (subtotalBs / 0.87) - subtotalBs;
+      return 0;
+    }
+
+    function getIvaLabel() {
+      if (state.ivaMode === 'comercial') return 'Con Factura (+13% Comercial)';
+      if (state.ivaMode === 'ley843') return 'Con Factura (14,94% Ley 843)';
+      return 'Sin Factura (Precio Lista)';
+    }
+
+    function setIvaMode(mode) {
+      state.ivaMode = mode;
+      document.getElementById('iva-none').classList.toggle('active', mode === 'none');
+      document.getElementById('iva-13').classList.toggle('active', mode === 'comercial');
+      document.getElementById('iva-843').classList.toggle('active', mode === 'ley843');
+      const p4Iva = document.getElementById('p4-iva-select');
+      if (p4Iva) p4Iva.value = mode;
+      const desc = document.getElementById('iva-desc-live');
+      if (mode === 'none') desc.textContent = 'Precio neto de lista Galería Universal Center (sin recargo).';
+      else if (mode === 'comercial') desc.textContent = 'Recargo comercial estándar (+13% directo sobre el subtotal).';
+      else desc.textContent = 'Tasa efectiva Bolivia Ley 843 (Subtotal ÷ 0,87 − Subtotal = 14,94%).';
+      updateLiveStats();
+      if (state.phase === 4) renderProforma();
+    }
+
+    function setExchangeRate(val) {
+      const n = parseFloat(val);
+      if (!isNaN(n) && n > 0) {
+        state.exchangeRate = n;
+        renderCategories();
+        renderCatalog();
+        updateLiveStats();
+        if (state.phase === 4) renderProforma();
+      }
+    }
+
+    function resetOfficialTC() {
+      document.getElementById('exchange-rate').value = '6.96';
+      document.getElementById('tc-source').value = 'Banco Central de Bolivia (BCB) - Oficial';
+      setExchangeRate(6.96);
+      showToast('Tipo de cambio restablecido a Oficial BCB (6,96 Bs/USD).');
+    }
+
+    function setRefTC(val) {
+      document.getElementById('exchange-rate').value = val.toFixed(2);
+      document.getElementById('tc-source').value = 'Tipo de cambio referencial de mercado';
+      setExchangeRate(val);
+      showToast('Tipo de cambio ajustado a ' + val.toFixed(2) + ' Bs/USD.');
+    }
+
+    function changeOsFromProforma(osId) {
+      state.selected.os = DB.os.find(function (o) { return o.id === osId; }) || DB.os[0];
+      renderCategories();
+      if (state.activeCat === 'os') renderCatalog();
+      updateLiveStats();
+      renderProforma();
+      showToast('Sistema Operativo actualizado: ' + state.selected.os.name);
+    }
+
+    function changeServiceCost(val) {
+      state.serviceCost = parseFloat(val) || 0;
+      updateLiveStats();
+      renderProforma();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(function () { el.remove(); }, 2900);
+    }
+
+    function playPostBeep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.17);
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       4. NAVEGACIÓN ENTRE FASES
+       ========================================================================= */
+    function goToPhase(p) {
+      if (p > 1 && !state.isCompatible) {
+        showToast('Corrige los errores críticos y completa las 9 categorías esenciales para avanzar.');
+        return;
+      }
+      if (p > 2 && state.assemblyDone < 10) {
+        showToast('Completa los 10 pasos del montaje SVG antes de encender el equipo.');
+        return;
+      }
+      state.phase = p;
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('phase-' + i).classList.toggle('hidden', i !== p);
+      }
+      if (p === 2) renderAssembly();
+      if (p === 3) renderBiosInfo();
+      if (p === 4) renderProforma();
+      updateNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNav() {
+      const p1Ok = state.isCompatible;
+      const p2Ok = p1Ok && state.assemblyDone === 10;
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById('nav-' + i);
+        btn.className = 'phase-btn';
+        if (state.phase === i) btn.classList.add('active');
+        else if ((i === 1 && p1Ok) || (i === 2 && p2Ok)) btn.classList.add('done');
+        else if ((i === 2 && !p1Ok) || (i >= 3 && !p2Ok)) btn.classList.add('locked');
+      }
+    }
+
+    /* =========================================================================
+       5. FASE 1: CATÁLOGO, WATTS APILADOS, BOTTLENECK Y VALIDADOR (8 REGLAS)
+       ========================================================================= */
+    function setRamQty(q) {
+      state.ramQty = q;
+      document.getElementById('ram-qty-1').classList.toggle('active', q === 1);
+      document.getElementById('ram-qty-2').classList.toggle('active', q === 2);
+      renderCategories();
+      updateLiveStats();
+    }
+
+    function selectCategory(key) {
+      state.activeCat = key;
+      state.activeFilter = 'Todos';
+      document.getElementById('catalog-search').value = '';
+      renderCategories();
+      renderFilters();
+      renderCatalog();
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('category-list');
+      container.innerHTML = CATEGORIES.map(function (c) {
+        const it = state.selected[c.key];
+        const qty = c.key === 'ram' ? state.ramQty : 1;
+        const chosenText = it ? ((qty > 1 ? qty + 'x ' : '') + it.name) : 'Sin seleccionar';
+        const priceText = it ? (it.isFreeSoftware ? 'Libre' : 'Bs ' + toBs(it, qty).toFixed(0)) : '';
+        return '<button class="cat-item ' + (state.activeCat === c.key ? 'active' : '') + '" onclick="selectCategory(\'' + c.key + '\')">' +
+          '<div style="min-width:0;">' +
+            '<div class="cat-name">' + (it ? '<span style="color:var(--emerald)">✓</span>' : '') + ' ' + c.label + '</div>' +
+            '<div class="cat-chosen">' + chosenText + '</div>' +
+          '</div>' +
+          '<div class="cat-price">' + priceText + '</div>' +
+        '</button>';
+      }).join('');
+    }
+
+    function renderFilters() {
+      const cat = CATEGORIES.find(function (c) { return c.key === state.activeCat; });
+      document.getElementById('active-cat-title').textContent = cat.label;
+      document.getElementById('ram-qty-container').classList.toggle('hidden', state.activeCat !== 'ram');
+      document.getElementById('dynamic-filters').innerHTML = cat.filters
+        .map(function (f) {
+          return '<button class="pill ' + (state.activeFilter === f ? 'active' : '') + '" onclick="setFilter(\'' + f + '\')">' + f + '</button>';
+        })
+        .join('');
+    }
+
+    function setFilter(f) {
+      state.activeFilter = f;
+      renderFilters();
+      renderCatalog();
+    }
+
+    function isItemCompatible(catKey, it) {
+      const s = state.selected;
+      if (catKey === 'cpu' && s.mobo && it.socket !== s.mobo.socket) return false;
+      if (catKey === 'mobo' && s.cpu && it.socket !== s.cpu.socket) return false;
+      if (catKey === 'ram' && s.mobo && it.type !== s.mobo.ram) return false;
+      if (catKey === 'mobo' && s.ram && it.ram !== s.ram.type) return false;
+      if (catKey === 'case' && s.mobo && s.mobo.form === 'ATX' && it.maxForm === 'mATX') return false;
+      if (catKey === 'gpu' && s.case && it.lengthMm > s.case.maxGpuMm) return false;
+      return true;
+    }
+
+    function renderCatalog() {
+      const key = state.activeCat;
+      const q = document.getElementById('catalog-search').value.trim().toLowerCase();
+      const onlyCompat = document.getElementById('only-compat-toggle').checked;
+
+      const items = DB[key].filter(function (it) {
+        if (q && JSON.stringify(it).toLowerCase().indexOf(q) === -1) return false;
+        if (onlyCompat && !isItemCompatible(key, it)) return false;
+        if (state.activeFilter !== 'Todos') {
+          const hay = (it.brand || '') + ' ' + (it.socket || '') + ' ' + (it.ram || '') + ' ' + (it.type || '') + ' ' + (it.tag || '') + ' ' + (it.cert || '') + ' ' + (it.maxForm || '') + ' ' + (it.res || '') + ' ' + (it.combo ? 'Combo' : '');
+          if (hay.indexOf(state.activeFilter) === -1) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('active-cat-count').textContent = items.length + ' productos';
+      const grid = document.getElementById('product-grid');
+      if (!items.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1; padding:24px; text-align:center; color:var(--text-muted); font-size:0.82rem;">No se encontraron productos con esos filtros.</div>';
+        return;
+      }
+
+      grid.innerHTML = items.map(function (it) {
+        const selected = state.selected[key] && state.selected[key].id === it.id;
+        const compat = isItemCompatible(key, it);
+        const tags = [];
+        if (it.socket) tags.push('<span class="tag tag-cyan">' + it.socket + '</span>');
+        if (it.ram) tags.push('<span class="tag">' + it.ram + '</span>');
+        if (it.form) tags.push('<span class="tag">' + it.form + '</span>');
+        if (it.wifi) tags.push('<span class="tag tag-emerald">WiFi</span>');
+        if (it.peakWatts) tags.push('<span class="tag tag-amber">' + it.peakWatts + 'W</span>');
+        if (it.hasBoxCooler === true) tags.push('<span class="tag tag-emerald">Cooler BOX</span>');
+        if (it.hasBoxCooler === false) tags.push('<span class="tag tag-amber">Sin Cooler</span>');
+        if (it.type) tags.push('<span class="tag tag-cyan">' + it.type + '</span>');
+        if (it.watts) tags.push('<span class="tag tag-amber">' + it.watts + 'W</span>');
+        if (it.lengthMm) tags.push('<span class="tag">' + it.lengthMm + 'mm</span>');
+        if (it.cert) tags.push('<span class="tag tag-emerald">80+ ' + it.cert + '</span>');
+        if (it.maxForm) tags.push('<span class="tag">' + it.maxForm + ' · GPU ≤' + it.maxGpuMm + 'mm</span>');
+        if (it.res) tags.push('<span class="tag tag-cyan">' + it.res + ' ' + it.hz + 'Hz</span>');
+        if (it.va) tags.push('<span class="tag tag-cyan">' + it.va + 'VA (' + it.maxWatts + 'W)</span>');
+        if (it.badge) tags.push('<span class="tag ' + (it.isFreeSoftware ? 'tag-emerald' : 'tag-cyan') + '">' + it.badge + '</span>');
+        if (it.fs) tags.push('<span class="tag">' + it.fs + '</span>');
+
+        const priceHtml = it.isFreeSoftware
+          ? '<div class="price-orig" style="color:var(--emerald);">Software Libre</div><div class="price-bs-eq" style="color:var(--emerald);">Bs 0.00</div>'
+          : '<div class="price-orig">' + formatOrig(it) + ' <span class="curr-badge ' + (it.currency === 'USD' ? 'curr-usd' : 'curr-bs') + '">' + it.currency + '</span></div><div class="price-bs-eq">≈ Bs ' + toBs(it, 1).toFixed(2) + '</div>';
+
+        return '<div class="product-card ' + (selected ? 'selected' : '') + ' ' + (!compat ? 'incompat-hint' : '') + '" onclick="pickItem(\'' + key + '\', \'' + it.id + '\')">' +
+          '<div>' +
+            '<div class="prod-title">' + it.name + '</div>' +
+            '<div class="prod-tags">' + tags.join('') + '</div>' +
+          '</div>' +
+          '<div class="prod-footer">' + priceHtml + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function pickItem(key, id) {
+      state.selected[key] = DB[key].find(function (i) { return i.id === id; });
+      renderCategories();
+      renderCatalog();
+      updateLiveStats();
+    }
+
+    function getPowerBreakdown() {
+      const s = state.selected;
+      const cpuW = s.cpu ? s.cpu.peakWatts : 0;
+      const gpuW = s.gpu ? s.gpu.watts : 0;
+      const baseW = 65;
+      return { cpuW: cpuW, gpuW: gpuW, baseW: baseW, totalW: cpuW + gpuW + baseW };
+    }
+
+    function updateLiveStats() {
+      const s = state.selected;
+      let subtotalBs = 0, origUsd = 0, origBs = 0;
+
+      CATEGORIES.forEach(function (c) {
+        const it = s[c.key];
+        if (!it) return;
+        const qty = c.key === 'ram' ? state.ramQty : 1;
+        subtotalBs += toBs(it, qty);
+        if (it.currency === 'USD') origUsd += it.price * qty;
+        else origBs += it.price * qty;
+      });
+      subtotalBs += state.serviceCost;
+
+      const ivaBs = calcIva(subtotalBs);
+      const grandTotalBs = subtotalBs + ivaBs;
+
+      document.getElementById('total-bs-live').textContent = 'Bs ' + grandTotalBs.toFixed(2);
+      document.getElementById('breakdown-live').textContent = '$' + origUsd.toFixed(0) + ' + Bs ' + origBs.toFixed(0);
+      document.getElementById('iva-amount-live').textContent = 'Recargo IVA: Bs ' + ivaBs.toFixed(2) + ' (' + getIvaLabel() + ')';
+
+      const essentialCount = CATEGORIES.filter(function (c) { return c.essential && s[c.key]; }).length;
+      document.getElementById('parts-count-live').textContent = essentialCount + ' / 9 categorías esenciales seleccionadas';
+
+      const pw = getPowerBreakdown();
+      const psuW = s.psu ? s.psu.watts : 0;
+      const loadPct = psuW ? Math.round((pw.totalW / psuW) * 100) : 0;
+
+      document.getElementById('w-cpu').textContent = pw.cpuW;
+      document.getElementById('w-gpu').textContent = pw.gpuW;
+      document.getElementById('w-base').textContent = pw.baseW;
+      document.getElementById('watts-total-txt').textContent = pw.totalW + ' W pico';
+      document.getElementById('watts-psu-txt').textContent = 'PSU: ' + psuW + ' W (' + loadPct + '%)';
+
+      const denom = Math.max(psuW, pw.totalW, 1);
+      document.getElementById('bar-cpu').style.width = ((pw.cpuW / denom) * 100) + '%';
+      document.getElementById('bar-gpu').style.width = ((pw.gpuW / denom) * 100) + '%';
+      document.getElementById('bar-base').style.width = ((pw.baseW / denom) * 100) + '%';
+
+      const effBadge = document.getElementById('psu-eff-badge');
+      if (!psuW) { effBadge.textContent = 'Sin PSU'; effBadge.style.color = 'var(--text-muted)'; }
+      else if (loadPct > 85) { effBadge.textContent = 'Sobrecarga (>85%)'; effBadge.style.color = 'var(--rose)'; }
+      else if (loadPct >= 45 && loadPct <= 75) { effBadge.textContent = 'Zona Óptima (45–75%)'; effBadge.style.color = 'var(--emerald)'; }
+      else { effBadge.textContent = 'Margen Holgado'; effBadge.style.color = 'var(--cyan)'; }
+
+      const stabEl = document.getElementById('stab-check-txt');
+      if (s.stabilizer) {
+        const pcMonW = pw.totalW + 45;
+        const ok = s.stabilizer.maxWatts >= pcMonW;
+        stabEl.innerHTML = 'Estabilizador (' + s.stabilizer.maxWatts + 'W) vs PC+Monitor (' + pcMonW + 'W): <strong style="color:' + (ok ? 'var(--emerald)' : 'var(--rose)') + '">' + (ok ? 'OK ✓' : 'INSUFICIENTE ✕') + '</strong>';
+      } else {
+        stabEl.textContent = 'Estabilizador: Sin seleccionar';
+      }
+
+      if (s.cpu && s.gpu) {
+        const diff1080 = Math.abs(s.cpu.score - s.gpu.score);
+        const bn1080 = Math.min(45, Math.round(diff1080 * 0.45));
+        const bn1440 = Math.min(40, Math.round(Math.max(0, (s.gpu.score - s.cpu.score) * 0.3 + Math.abs(s.cpu.score - s.gpu.score) * 0.15)));
+        document.getElementById('bn-1080').textContent = bn1080 + '%';
+        document.getElementById('bn-1440').textContent = bn1440 + '%';
+        const verdict = document.getElementById('bn-verdict');
+        if (s.gpu.integrated) {
+          verdict.textContent = 'Configuración con gráficos integrados (ideal oficina / uso general).';
+        } else if (bn1440 <= 8) {
+          verdict.innerHTML = '<strong style="color:var(--emerald)">Equilibrio Excelente en 2K</strong> — Sin cuello de botella.';
+        } else if (s.cpu.score < s.gpu.score) {
+          verdict.innerHTML = '<strong style="color:var(--amber)">Ligero límite por CPU</strong> — Mejor rendimiento en 1440p/4K.';
+        } else {
+          verdict.innerHTML = '<strong style="color:var(--cyan)">CPU sobrado para la GPU</strong> — Excelente margen para productividad.';
+        }
+      } else {
+        document.getElementById('bn-1080').textContent = '--%';
+        document.getElementById('bn-1440').textContent = '--%';
+        document.getElementById('bn-verdict').textContent = 'Selecciona CPU y GPU para evaluar equilibrio.';
+      }
+
+      runValidator(essentialCount, pw.totalW, psuW);
+      updateNav();
+    }
+
+    function runValidator(essentialCount, totalW, psuW) {
+      const s = state.selected;
+      const errors = [], warns = [], oks = [];
+
+      if (s.cpu && s.mobo) {
+        if (s.cpu.socket !== s.mobo.socket) errors.push('Socket incompatible: CPU ' + s.cpu.socket + ' no encaja en placa ' + s.mobo.socket + '.');
+        else oks.push('Socket compatible: ' + s.cpu.socket + '.');
+      }
+      if (s.ram && s.mobo) {
+        if (s.ram.type !== s.mobo.ram) errors.push('RAM incompatible: ' + s.ram.type + ' no es soportada por placa ' + s.mobo.ram + '.');
+        else oks.push('RAM ' + state.ramQty + 'x ' + s.ram.gb + 'GB ' + s.ram.type + ' ' + (state.ramQty === 2 ? '(Dual Channel)' : '(Single)') + '.');
+      }
+      if (s.mobo && s.case) {
+        if (s.mobo.form === 'ATX' && s.case.maxForm === 'mATX') errors.push('Formato incompatible: Placa ATX no cabe en gabinete mATX.');
+        else oks.push('Formato de gabinete compatible (' + s.mobo.form + ').');
+      }
+      if (s.gpu && !s.gpu.integrated && s.case) {
+        if (s.gpu.lengthMm > s.case.maxGpuMm) errors.push('GPU muy larga (' + s.gpu.lengthMm + 'mm) para el gabinete (máx. ' + s.case.maxGpuMm + 'mm).');
+        else oks.push('Espacio GPU OK (' + s.gpu.lengthMm + 'mm ≤ ' + s.case.maxGpuMm + 'mm).');
+      }
+      if (s.psu) {
+        const reqW = Math.ceil(totalW * 1.2);
+        if (psuW < reqW) errors.push('Fuente insuficiente: consumo ' + totalW + 'W requiere ≥' + reqW + 'W (elegiste ' + psuW + 'W).');
+        else oks.push('Fuente certificada adecuada (' + totalW + 'W / ' + psuW + 'W).');
+      }
+      if (s.cpu && s.gpu && s.gpu.integrated && !s.cpu.hasIGPU) {
+        errors.push('Sin salida de video: ' + s.cpu.name + ' no tiene iGPU y no elegiste tarjeta dedicada.');
+      }
+      if (s.cpu) {
+        if (!s.cpu.hasBoxCooler) warns.push('Cooler requerido: ' + s.cpu.name + ' NO incluye disipador de fábrica (OEM/K/X).');
+        else oks.push('Disipador incluido de fábrica (BOX).');
+      }
+      if (s.stabilizer) {
+        const pcMonW = totalW + 45;
+        if (s.stabilizer.maxWatts < pcMonW) errors.push('Estabilizador sobrecargado: ' + s.stabilizer.name + ' soporta ' + s.stabilizer.maxWatts + 'W y el equipo + monitor requieren ' + pcMonW + 'W.');
+        else oks.push('Protección eléctrica OK (' + s.stabilizer.va + 'VA).');
+      }
+
+      const list = document.getElementById('validator-list');
+      let html = '';
+      errors.forEach(function (e) { html += '<div class="alert-box alert-err"><span>❌</span><span>' + e + '</span></div>'; });
+      warns.forEach(function (w) { html += '<div class="alert-box alert-warn"><span>⚠️</span><span>' + w + '</span></div>'; });
+      oks.forEach(function (o) { html += '<div class="alert-box alert-ok"><span>✅</span><span>' + o + '</span></div>'; });
+      if (!html) html = '<div style="font-size:0.78rem; color:var(--text-muted); padding:8px;">Selecciona componentes para validar compatibilidad.</div>';
+      list.innerHTML = html;
+
+      const badge = document.getElementById('compat-badge');
+      state.isCompatible = essentialCount === 9 && errors.length === 0;
+      if (errors.length > 0) { badge.textContent = errors.length + ' Error(es)'; badge.style.color = 'var(--rose)'; }
+      else if (essentialCount < 9) { badge.textContent = 'Faltan ' + (9 - essentialCount); badge.style.color = 'var(--amber)'; }
+      else { badge.textContent = '100% Compatible'; badge.style.color = 'var(--emerald)'; }
+
+      document.getElementById('btn-next-phase-2').disabled = !state.isCompatible;
+    }
+
+    /* =========================================================================
+       6. PRESETS DE DEFENSA (BUILD OFICIAL + DEMO INCOMPATIBILIDAD)
+       ========================================================================= */
+    function loadOfficialGamerBuild(silent) {
+      state.ramQty = 2;
+      state.serviceCost = 0;
+      state.selected = {
+        mobo: DB.mobo.find(function (i) { return i.id === 'mb-7'; }),
+        cpu: DB.cpu.find(function (i) { return i.id === 'cpu-4'; }),
+        ram: DB.ram.find(function (i) { return i.id === 'ram-9'; }),
+        storage: DB.storage.find(function (i) { return i.id === 'sto-7'; }),
+        gpu: DB.gpu.find(function (i) { return i.id === 'gpu-20'; }),
+        psu: DB.psu.find(function (i) { return i.id === 'psu-10'; }),
+        case: DB.case.find(function (i) { return i.id === 'cas-19'; }),
+        monitor: DB.monitor.find(function (i) { return i.id === 'mon-21'; }),
+        stabilizer: DB.stabilizer.find(function (i) { return i.id === 'stb-4'; }),
+        extra: DB.extra.find(function (i) { return i.id === 'ext-0'; }),
+        os: DB.os.find(function (i) { return i.id === 'os-1'; })
+      };
+      const p4Svc = document.getElementById('p4-svc-select');
+      if (p4Svc) p4Svc.value = '0';
+      setRamQty(2);
+      renderCategories();
+      renderCatalog();
+      updateLiveStats();
+      if (!silent) showToast('PC Gamer Oficial cargada: Bs 20.286,40 (100% Catálogo Local B-2).');
+    }
+
+    function loadIncompatibleDemo() {
+      state.ramQty = 1;
+      state.selected = {
+        mobo: DB.mobo.find(function (i) { return i.id === 'mb-7'; }),      // Intel LGA1700 DDR5
+        cpu: DB.cpu.find(function (i) { return i.id === 'cpu-19'; }),      // AMD Ryzen 7 9800X3D AM5 (sin cooler)
+        ram: DB.ram.find(function (i) { return i.id === 'ram-6'; }),       // DDR4 (error con placa DDR5)
+        storage: DB.storage.find(function (i) { return i.id === 'sto-7'; }),
+        gpu: DB.gpu.find(function (i) { return i.id === 'gpu-20'; }),      // RTX 5070 267mm (error con Kolink 260mm)
+        psu: DB.psu.find(function (i) { return i.id === 'psu-1'; }),       // Seasonic 500W (insuficiente)
+        case: DB.case.find(function (i) { return i.id === 'cas-10'; }),    // Kolink mATX 260mm
+        monitor: DB.monitor.find(function (i) { return i.id === 'mon-21'; }),
+        stabilizer: DB.stabilizer.find(function (i) { return i.id === 'stb-2'; }), // Forza 1000VA
+        extra: DB.extra.find(function (i) { return i.id === 'ext-0'; }),
+        os: DB.os.find(function (i) { return i.id === 'os-1'; })
+      };
+      setRamQty(1);
+      renderCategories();
+      renderCatalog();
+      updateLiveStats();
+      showToast('Demo de incompatibilidad activa: errores de socket, RAM, gabinete, PSU y cooler detectados.');
+    }
+
+    function clearSelection() {
+      state.selected = {};
+      state.ramQty = 1;
+      state.assemblyDone = 0;
+      state.poweredOn = false;
+      renderCategories();
+      renderCatalog();
+      updateLiveStats();
+      showToast('Selección limpiada.');
+    }
+
+    /* =========================================================================
+       7. FASE 2: MONTAJE SVG 10 PASOS
+       ========================================================================= */
+    function renderAssembly() {
+      const done = state.assemblyDone;
+      const next = done < 10 ? done + 1 : 10;
+      document.getElementById('assembly-counter').textContent = done + ' / 10 pasos';
+      document.getElementById('assembly-bar').style.width = ((done / 10) * 100) + '%';
+
+      for (let i = 1; i <= 10; i++) {
+        const g = document.getElementById('svg-s' + i);
+        if (g) g.classList.toggle('svg-active-zone', i === next && done < 10);
+      }
+
+      document.getElementById('svg-standoffs').setAttribute('opacity', done >= 1 ? '1' : '0.2');
+      document.getElementById('svg-esd').setAttribute('opacity', done >= 1 ? '1' : '0');
+      document.getElementById('svg-s2').setAttribute('opacity', done >= 2 ? '1' : '0.2');
+      document.getElementById('svg-cpu').setAttribute('opacity', done >= 3 ? '1' : '0');
+      document.getElementById('svg-cooler').setAttribute('opacity', done >= 4 ? '1' : '0');
+      document.getElementById('svg-ram').setAttribute('opacity', done >= 5 ? '1' : '0');
+      document.getElementById('svg-ram-2').setAttribute('opacity', state.ramQty === 2 ? '1' : '0');
+      document.getElementById('svg-storage').setAttribute('opacity', done >= 6 ? '1' : '0');
+      document.getElementById('svg-psu').setAttribute('opacity', done >= 7 ? '1' : '0');
+      document.getElementById('svg-gpu').setAttribute('opacity', done >= 8 ? '1' : '0');
+      document.getElementById('svg-airflow').setAttribute('opacity', done >= 9 ? '1' : '0');
+      document.getElementById('svg-ext').setAttribute('opacity', done >= 10 ? '1' : '0.25');
+
+      if (state.selected.gpu) {
+        document.getElementById('svg-gpu-text').textContent = state.selected.gpu.integrated ? 'VIDEO INTEGRADO' : state.selected.gpu.name.slice(0, 24);
+      }
+
+      const card = document.getElementById('assembly-current-card');
+      if (done === 10) {
+        card.innerHTML = '<div class="alert-box alert-ok"><span>🎉</span><div><strong>Ensamblaje interno y externo completado (10/10)</strong><br/>El equipo está conectado al estabilizador Forza y al monitor 2K, listo para el POST.</div></div>';
+      } else {
+        const info = ASSEMBLY_STEPS[next - 1];
+        const part = state.selected[info.key];
+        card.innerHTML =
+          '<div class="mono" style="font-size:0.72rem; color:var(--cyan); font-weight:700;">PASO ' + info.step + ' DE 10</div>' +
+          '<h3 style="font-size:0.98rem; color:#fff; margin:3px 0 7px;">' + info.title + '</h3>' +
+          '<div class="mono" style="font-size:0.73rem; background:var(--bg-input); border:1px solid var(--border); padding:7px; border-radius:6px; color:var(--emerald); margin-bottom:7px;">Componente: ' + (part ? part.name : 'N/A') + '</div>' +
+          '<p style="font-size:0.77rem; color:var(--text-muted); margin-bottom:10px;">' + info.desc + '</p>' +
+          '<button class="btn btn-cyan" style="width:100%;" onclick="completeStep(' + info.step + ')">Completar Paso ' + info.step + ' ✓</button>';
+      }
+
+      document.getElementById('assembly-steps-list').innerHTML = ASSEMBLY_STEPS.map(function (st) {
+        const cls = st.step <= done ? 'done' : st.step === next ? 'current' : '';
+        return '<div class="step-row ' + cls + '"><span class="mono" style="width:18px; font-weight:800;">' + (st.step <= done ? '✓' : st.step) + '</span><span>' + st.title + '</span></div>';
+      }).join('');
+
+      document.getElementById('btn-next-phase-3').disabled = done < 10;
+      updateNav();
+    }
+
+    function clickSvgStep(step) {
+      if (step === state.assemblyDone + 1) completeStep(step);
+      else if (step > state.assemblyDone + 1) showToast('Completa primero el Paso ' + (state.assemblyDone + 1) + '.');
+    }
+
+    function completeStep(step) {
+      if (step !== state.assemblyDone + 1) return;
+      state.assemblyDone = step;
+      renderAssembly();
+    }
+
+    function autoAssembleDemo() {
+      if (state.assemblyDone === 10) return;
+      const timer = setInterval(function () {
+        if (state.assemblyDone < 10) {
+          state.assemblyDone++;
+          renderAssembly();
+        } else {
+          clearInterval(timer);
+          showToast('Auto-ensamblaje completado (10/10 pasos).');
+        }
+      }, 240);
+    }
+
+    function resetAssembly() {
+      state.assemblyDone = 0;
+      renderAssembly();
+    }
+
+    /* =========================================================================
+       8. FASE 3: POST, BIOS/UEFI Y TEST DE ESTABILIDAD CON GRÁFICA SVG
+       ========================================================================= */
+    function switchP3Tab(tab) {
+      ['post', 'bios', 'stress'].forEach(function (t) {
+        document.getElementById('p3-' + t).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'bios') renderBiosInfo();
+    }
+
+    function togglePower() {
+      state.poweredOn = !state.poweredOn;
+      document.getElementById('power-btn').classList.toggle('on', state.poweredOn);
+      const msg = document.getElementById('power-msg');
+      const linesEl = document.getElementById('post-lines');
+
+      if (!state.poweredOn) {
+        msg.textContent = 'Equipo apagado.';
+        linesEl.innerHTML = '&gt; Sistema apagado por el usuario.';
+        document.getElementById('post-next-btns').classList.add('hidden');
+        return;
+      }
+
+      switchP3Tab('post');
+      playPostBeep();
+      msg.textContent = 'Equipo encendido. Ejecutando verificación POST...';
+      linesEl.innerHTML = '';
+      const s = state.selected;
+      const lines = [
+        'UBI-TECH UEFI POST v3.1 · MOD-603 Hardware Lab',
+        'Placa Madre: ' + s.mobo.name + ' [OK]',
+        'CPU: ' + s.cpu.name + ' (' + s.cpu.socket + ') [OK]',
+        'RAM: ' + (state.ramQty * s.ram.gb) + ' GB (' + state.ramQty + 'x ' + s.ram.gb + 'GB ' + s.ram.type + ' ' + (state.ramQty === 2 ? 'Dual Channel' : 'Single') + ') [OK]',
+        'Almacenamiento: ' + s.storage.name + ' [DETECTADO]',
+        'GPU: ' + s.gpu.name + ' [OK]',
+        'PSU: ' + s.psu.name + ' (+12V=12.04V | +5V=5.01V) [ESTABLE]',
+        'Monitor: ' + s.monitor.name + ' (' + s.monitor.res + ' ' + s.monitor.hz + 'Hz) [SEÑAL OK]',
+        'POST COMPLETADO SIN ERRORES (1 BEEP CORTO OK).'
+      ];
+      lines.forEach(function (l, i) {
+        setTimeout(function () {
+          if (!state.poweredOn) return;
+          linesEl.innerHTML += '<div>&gt; ' + l + '</div>';
+          if (i === lines.length - 1) {
+            msg.textContent = 'POST exitoso. Ingresa a BIOS/UEFI o ejecuta la prueba de estabilidad.';
+            document.getElementById('post-next-btns').classList.remove('hidden');
+          }
+        }, i * 170);
+      });
+    }
+
+    function renderBiosInfo() {
+      const s = state.selected;
+      if (!s.mobo) return;
+      const osItem = s.os || DB.os[0];
+      const baseSpeed = s.ram.type === 'DDR5' ? (state.xmpOn ? '6000 MT/s' : '4800 MT/s') : (state.xmpOn ? '3600 MT/s' : '2666 MT/s');
+      document.getElementById('bios-ram-mhz').textContent = baseSpeed + ' (' + s.ram.type + ')';
+      document.getElementById('bios-hw-list').innerHTML =
+        '<div><strong>Placa:</strong> ' + s.mobo.name + '</div>' +
+        '<div><strong>CPU:</strong> ' + s.cpu.name + '</div>' +
+        '<div><strong>Memoria:</strong> ' + (state.ramQty * s.ram.gb) + ' GB ' + s.ram.type + ' (' + (state.ramQty === 2 ? 'Dual Channel' : 'Single') + ')</div>' +
+        '<div><strong>Disco:</strong> ' + s.storage.name + '</div>' +
+        '<div><strong>GPU:</strong> ' + s.gpu.name + '</div>' +
+        '<div><strong>SO / Bootloader:</strong> <span style="color:var(--emerald)">' + osItem.name + ' (' + osItem.bootloader + ')</span></div>';
+
+      document.getElementById('bios-boot-order').innerHTML = state.bootOrder
+        .map(function (b, i) {
+          return '<div style="display:flex; justify-content:space-between; align-items:center; background:#0c1933; padding:7px 10px; border-radius:6px; font-size:0.74rem;"><span><strong>#' + (i + 1) + ':</strong> ' + b + '</span><button class="pill" onclick="moveBootUp(' + i + ')">Subir ↑</button></div>';
+        })
+        .join('');
+
+      if (!state.biosTimer) {
+        state.biosTimer = setInterval(function () {
+          const clk = document.getElementById('bios-clock');
+          if (clk) clk.textContent = new Date().toLocaleTimeString('es-BO');
+          const ct = document.getElementById('s-cpu-temp');
+          if (ct) ct.textContent = (36 + Math.floor(Math.random() * 4)) + ' °C';
+          const gt = document.getElementById('s-gpu-temp');
+          if (gt) gt.textContent = (33 + Math.floor(Math.random() * 3)) + ' °C';
+          const fn = document.getElementById('s-fan');
+          if (fn) fn.textContent = (1120 + Math.floor(Math.random() * 65)) + ' RPM';
+        }, 1200);
+      }
+    }
+
+    function toggleXMP() {
+      state.xmpOn = !state.xmpOn;
+      document.getElementById('btn-xmp').textContent = state.xmpOn ? 'XMP/EXPO: ON ✓' : 'XMP/EXPO: OFF';
+      renderBiosInfo();
+    }
+
+    function moveBootUp(idx) {
+      if (idx === 0) return;
+      const tmp = state.bootOrder[idx - 1];
+      state.bootOrder[idx - 1] = state.bootOrder[idx];
+      state.bootOrder[idx] = tmp;
+      renderBiosInfo();
+    }
+
+    function saveAndRunStress() {
+      showToast('Configuración BIOS guardada (F10). Iniciando prueba de estrés...');
+      switchP3Tab('stress');
+      runStressTest();
+    }
+
+    function runStressTest() {
+      if (state.stressRunning) return;
+      state.stressRunning = true;
+      const btn = document.getElementById('btn-stress');
+      btn.disabled = true;
+      btn.textContent = 'Ejecutando (10s)...';
+      document.getElementById('stress-result').classList.add('hidden');
+
+      const pw = getPowerBreakdown();
+      const targetW = pw.totalW;
+      const tempPts = [];
+      const wattPts = [];
+      let sec = 0;
+
+      const timer = setInterval(function () {
+        sec++;
+        const progress = sec / 10;
+        const cpuLoad = Math.min(100, Math.round(78 + progress * 20 + Math.random() * 2));
+        const gpuLoad = state.selected.gpu && state.selected.gpu.integrated ? Math.round(65 + Math.random() * 15) : Math.min(100, Math.round(85 + progress * 13 + Math.random() * 2));
+        const curTemp = Math.round(42 + progress * 30 + Math.random() * 3);
+        const curWatts = Math.round(90 + (targetW - 90) * Math.min(1, progress * 1.15) + (Math.random() * 14 - 7));
+
+        document.getElementById('st-cpu').textContent = cpuLoad + '%';
+        document.getElementById('st-gpu').textContent = gpuLoad + '%';
+        document.getElementById('st-temp').textContent = curTemp + ' °C';
+        document.getElementById('st-watts').textContent = curWatts + ' W';
+
+        const x = Math.round(progress * 600);
+        const yTemp = Math.max(12, Math.min(132, Math.round(135 - (curTemp / 100) * 120)));
+        const yWatt = Math.max(12, Math.min(132, Math.round(135 - (curWatts / Math.max(targetW * 1.2, 600)) * 120)));
+        tempPts.push(x + ',' + yTemp);
+        wattPts.push(x + ',' + yWatt);
+
+        document.getElementById('chart-temp-line').setAttribute('points', '0,120 ' + tempPts.join(' '));
+        document.getElementById('chart-watt-line').setAttribute('points', '0,120 ' + wattPts.join(' '));
+
+        if (sec >= 10) {
+          clearInterval(timer);
+          state.stressRunning = false;
+          btn.disabled = false;
+          btn.textContent = 'Repetir Prueba (10s)';
+          document.getElementById('stress-result').classList.remove('hidden');
+          showToast('Prueba de estabilidad térmica aprobada.');
+        }
+      }, 1000);
+    }
+
+    /* =========================================================================
+       9. FASE 4: INFORME MOD-603 (TABLAS 2, 4, 7, RESUMEN Y COPIADO WORD)
+       ========================================================================= */
+    function getTable2Rows() {
+      const s = state.selected;
+      return [
+        { comp: 'Placa madre', spec: s.mobo ? s.mobo.name + ' (Socket ' + s.mobo.socket + ', ' + s.mobo.ram + ', ' + s.mobo.form + ')' : '-', est: 'Nuevo / Compatible con CPU y RAM' },
+        { comp: 'Procesador', spec: s.cpu ? s.cpu.name + ' (Socket ' + s.cpu.socket + ', ' + s.cpu.peakWatts + 'W)' : '-', est: s.cpu && s.cpu.hasBoxCooler ? 'Nuevo / Compatible (Cooler BOX incluido)' : 'Nuevo / Compatible (Requiere cooler dedicado)' },
+        { comp: 'Memoria RAM', spec: s.ram ? state.ramQty + 'x ' + s.ram.name + ' (' + (state.ramQty * s.ram.gb) + ' GB totales)' : '-', est: 'Nuevo / Compatible (' + (state.ramQty === 2 ? 'Dual Channel' : 'Single Channel') + ')' },
+        { comp: 'Almacenamiento', spec: s.storage ? s.storage.name + ' (' + s.storage.type + ')' : '-', est: 'Nuevo / Compatible con interfaz de placa' },
+        { comp: 'Tarjeta gráfica', spec: s.gpu ? s.gpu.name + ' (' + s.gpu.watts + 'W)' : '-', est: 'Nuevo / Compatible con PCIe x16 y chasis' },
+        { comp: 'Fuente de poder', spec: s.psu ? s.psu.name + ' (' + s.psu.watts + 'W 80+ ' + s.psu.cert + ')' : '-', est: 'Nuevo / Capacidad sobrada frente a carga pico' },
+        { comp: 'Gabinete y refrigeración', spec: s.case ? s.case.name + ' (Soporta ' + s.case.maxForm + ', ' + s.case.fans + ' fan)' : '-', est: 'Nuevo / Flujo de aire y espacio GPU verificados' },
+        { comp: 'Monitor y periféricos', spec: s.monitor ? s.monitor.name + ' (' + s.monitor.res + ' ' + s.monitor.hz + 'Hz)' + (s.extra && s.extra.price > 0 ? ' + ' + s.extra.name : '') : '-', est: 'Nuevo / Resolución equilibrada para la GPU' },
+        { comp: 'Estabilizador', spec: s.stabilizer ? s.stabilizer.name + ' (' + s.stabilizer.va + 'VA / ' + s.stabilizer.maxWatts + 'W)' : '-', est: 'Nuevo / Protección eléctrica verificada' },
+        { comp: 'Cortapicos', spec: 'Protección integrada en tomas reguladas del estabilizador seleccionado', est: 'Cubierto por estabilizador (sin costo adicional)' }
+      ];
+    }
+
+    function getTable4Rows() {
+      const osItem = state.selected.os || DB.os[0];
+      return [
+        { campo: 'Sistema operativo, edición, versión y arquitectura', val: osItem.name + ', arquitectura de 64 bits (x64)' },
+        { campo: 'Tipo de instalación y entorno físico/virtual', val: 'Instalación limpia en entorno virtualizado (VirtualBox / VMware Workstation) sobre firmware UEFI' },
+        { campo: 'Particiones y sistema de archivos', val: osItem.fs + '; gestor de arranque: ' + osItem.bootloader },
+        { campo: 'Licencia, actualizaciones y protección', val: osItem.license + '; actualizaciones del sistema al día y protección activa' }
+      ];
+    }
+
+    function getTable7Data() {
+      const s = state.selected;
+      const osItem = s.os || DB.os[0];
+      const rows = [
+        { cat: 'Placa madre', item: s.mobo, qty: 1 },
+        { cat: 'Procesador', item: s.cpu, qty: 1 },
+        { cat: 'Memoria RAM', item: s.ram, qty: state.ramQty },
+        { cat: 'Almacenamiento', item: s.storage, qty: 1 },
+        { cat: 'Tarjeta gráfica', item: s.gpu, qty: 1 },
+        { cat: 'Fuente de poder', item: s.psu, qty: 1 },
+        { cat: 'Gabinete / refrigeración', item: s.case, qty: 1 },
+        { cat: 'Monitor / periféricos', item: s.monitor, qty: 1 },
+        { cat: 'Otros componentes (Estabilizador)', item: s.stabilizer, qty: 1 }
+      ];
+      if (s.extra && s.extra.price > 0) rows.push({ cat: 'Red / Extras', item: s.extra, qty: 1 });
+
+      let hwTotal = 0;
+      const formatted = rows.map(function (r) {
+        const sub = toBs(r.item, r.qty);
+        hwTotal += sub;
+        return {
+          cat: r.cat,
+          detail: r.item ? r.item.name : '-',
+          qty: r.qty,
+          unit: r.item ? formatOrig(r.item) : 'Bs 0.00',
+          unitPlain: r.item ? formatOrig(r.item) : 'Bs 0.00',
+          subBs: sub,
+          subLabel: 'Bs ' + sub.toFixed(2),
+          subPlain: 'Bs ' + sub.toFixed(2)
+        };
+      });
+
+      const swTotal = toBs(osItem, 1);
+      const swUnit = osItem.isFreeSoftware
+        ? '<span class="tag tag-emerald">Software Libre</span>'
+        : osItem.isEval ? 'Bs 0.00 (Académica)' : formatOrig(osItem);
+      const swSubLabel = osItem.isFreeSoftware
+        ? '<span style="color:var(--emerald); font-weight:700;">Bs 0.00 (Software Libre)</span>'
+        : 'Bs ' + swTotal.toFixed(2);
+
+      const svcTotal = state.serviceCost;
+      const svcDetail = svcTotal === 0
+        ? 'Ensamblaje simulado, configuración y diagnóstico por el estudiante'
+        : svcTotal === 250 ? 'Ensamblaje e instalación de sistema operativo comercial'
+        : 'Ensamblaje, instalación de SO, controladores y pruebas completas';
+
+      const baseImponible = hwTotal + swTotal + svcTotal;
+      const ivaBs = calcIva(baseImponible);
+
+      formatted.push({
+        cat: 'Software y licencias',
+        detail: osItem.name + ' — ' + osItem.license,
+        qty: 1,
+        unit: swUnit,
+        unitPlain: osItem.isFreeSoftware ? 'Software Libre' : (osItem.isEval ? 'Bs 0.00 (Académica)' : formatOrig(osItem)),
+        subBs: swTotal,
+        subLabel: swSubLabel,
+        subPlain: osItem.isFreeSoftware ? 'Bs 0.00 (Software Libre)' : 'Bs ' + swTotal.toFixed(2)
+      });
+      formatted.push({
+        cat: 'Servicios técnicos',
+        detail: svcDetail,
+        qty: 1,
+        unit: 'Bs ' + svcTotal.toFixed(2),
+        unitPlain: 'Bs ' + svcTotal.toFixed(2),
+        subBs: svcTotal,
+        subLabel: 'Bs ' + svcTotal.toFixed(2),
+        subPlain: 'Bs ' + svcTotal.toFixed(2)
+      });
+      formatted.push({
+        cat: 'Otros costos / descuentos',
+        detail: getIvaLabel(),
+        qty: 1,
+        unit: 'Bs ' + ivaBs.toFixed(2),
+        unitPlain: 'Bs ' + ivaBs.toFixed(2),
+        subBs: ivaBs,
+        subLabel: 'Bs ' + ivaBs.toFixed(2),
+        subPlain: 'Bs ' + ivaBs.toFixed(2)
+      });
+
+      return { rows: formatted, osItem: osItem, hwTotal: hwTotal, swTotal: swTotal, svcTotal: svcTotal, ivaBs: ivaBs, grandTotal: baseImponible + ivaBs };
+    }
+
+    function renderProforma() {
+      const osItem = state.selected.os || DB.os[0];
+      const osSel = document.getElementById('p4-os-select');
+      if (osSel) {
+        osSel.innerHTML = DB.os.map(function (o) {
+          return '<option value="' + o.id + '" ' + (o.id === osItem.id ? 'selected' : '') + '>' + o.name + ' (' + (o.isFreeSoftware ? 'Software Libre' : formatOrig(o)) + ')</option>';
+        }).join('');
+      }
+      const ivaSel = document.getElementById('p4-iva-select');
+      if (ivaSel) ivaSel.value = state.ivaMode;
+
+      document.getElementById('rep-student').textContent = document.getElementById('meta-student').value;
+      document.getElementById('rep-teacher').textContent = document.getElementById('meta-teacher').value;
+      document.getElementById('rep-date').textContent = document.getElementById('meta-date').value;
+      document.getElementById('rep-provider').textContent = document.getElementById('meta-provider').value;
+      document.getElementById('rep-tc').textContent = state.exchangeRate + ' Bs/USD (' + document.getElementById('tc-source').value + ')';
+      document.getElementById('rep-iva-label').textContent = getIvaLabel();
+
+      const t2 = getTable2Rows();
+      document.getElementById('rep-table-2').innerHTML = t2
+        .map(function (r) {
+          return '<tr><td><strong>' + r.comp + '</strong></td><td>' + r.spec + '</td><td style="color:var(--emerald);">' + r.est + '</td></tr>';
+        })
+        .join('');
+
+      const t4 = getTable4Rows();
+      document.getElementById('rep-table-4').innerHTML = t4
+        .map(function (r) {
+          return '<tr><td><strong>' + r.campo + '</strong></td><td>' + r.val + '</td></tr>';
+        })
+        .join('');
+
+      const t7 = getTable7Data();
+      document.getElementById('rep-table-7').innerHTML = t7.rows
+        .map(function (r) {
+          return '<tr><td>' + r.cat + '</td><td>' + r.detail + '</td><td class="text-right mono">' + r.qty + '</td><td class="text-right mono">' + r.unit + '</td><td class="text-right mono">' + r.subLabel + '</td></tr>';
+        })
+        .join('');
+
+      const swSummaryTxt = t7.osItem.isFreeSoftware
+        ? '<span style="color:var(--emerald); font-weight:700;">Bs 0.00 (Software Libre)</span>'
+        : 'Bs ' + t7.swTotal.toFixed(2);
+
+      document.getElementById('rep-summary').innerHTML =
+        '<tr><td>Total hardware</td><td class="text-right mono">Bs ' + t7.hwTotal.toFixed(2) + '</td></tr>' +
+        '<tr><td>Total software</td><td class="text-right mono">' + swSummaryTxt + '</td></tr>' +
+        '<tr><td>Total servicios técnicos</td><td class="text-right mono">Bs ' + t7.svcTotal.toFixed(2) + '</td></tr>' +
+        '<tr><td>Otros costos menos descuentos (' + getIvaLabel() + ')</td><td class="text-right mono">Bs ' + t7.ivaBs.toFixed(2) + '</td></tr>' +
+        '<tr style="background:var(--bg-input); font-weight:800;"><td>COSTO TOTAL DEL EQUIPO</td><td class="text-right mono" style="color:var(--emerald); font-size:0.95rem;">Bs ' + t7.grandTotal.toFixed(2) + '</td></tr>';
+    }
+
+    function copyTextToClipboard(txt, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(okMsg);
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyTable2Word() {
+      const t2 = getTable2Rows();
+      let txt = 'Componente\tMarca, modelo y especificaciones\tEstado / compatibilidad\n';
+      t2.forEach(function (r) { txt += r.comp + '\t' + r.spec + '\t' + r.est + '\n'; });
+      copyTextToClipboard(txt, 'Tabla Nro. 2 (Inventario y Compatibilidad) copiada para Word.');
+    }
+
+    function copyTable4Word() {
+      const t4 = getTable4Rows();
+      let txt = 'Campo\tRegistro\n';
+      t4.forEach(function (r) { txt += r.campo + '\t' + r.val + '\n'; });
+      copyTextToClipboard(txt, 'Tabla Nro. 4 (Sistema Operativo) copiada para Word.');
+    }
+
+    function copyTable7Word() {
+      const t7 = getTable7Data();
+      let txt = 'Componente / servicio\tMarca / modelo o detalle\tCant.\tP. unit. y moneda\tSubtotal Bs\n';
+      t7.rows.forEach(function (r) { txt += r.cat + '\t' + r.detail + '\t' + r.qty + '\t' + r.unitPlain + '\t' + r.subPlain + '\n'; });
+      txt += '\n5.1 RESUMEN ECONÓMICO\n';
+      txt += 'Total hardware\tBs ' + t7.hwTotal.toFixed(2) + '\n';
+      txt += 'Total software\t' + (t7.osItem.isFreeSoftware ? 'Bs 0.00 (Software Libre)' : 'Bs ' + t7.swTotal.toFixed(2)) + '\n';
+      txt += 'Total servicios técnicos\tBs ' + t7.svcTotal.toFixed(2) + '\n';
+      txt += 'Otros costos menos descuentos (' + getIvaLabel() + ')\tBs ' + t7.ivaBs.toFixed(2) + '\n';
+      txt += 'COSTO TOTAL DEL EQUIPO\tBs ' + t7.grandTotal.toFixed(2) + '\n';
+      copyTextToClipboard(txt, 'Tabla Nro. 7 + Resumen Económico copiados para Word.');
+    }
+
+    /* =========================================================================
+       10. INICIALIZACIÓN SEGURA
+       ========================================================================= */
+    function init() {
+      try {
+        loadOfficialGamerBuild(true);
+        renderFilters();
+      } catch (err) {
+        const banner = document.getElementById('error-banner');
+        if (banner) {
+          banner.style.display = 'block';
+          banner.textContent = 'Error de inicialización: ' + err.message;
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
